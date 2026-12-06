@@ -293,10 +293,15 @@ const actions: {
       // This directory is exclusively owned by the extension, so it's safe to delete.
       // Only reload profiles if cleanup succeeds — otherwise getAllProfiles would
       // return stale hub-only profiles and lock out local profile management.
-      const workspaceRoot = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
-      if (workspaceRoot) {
+      // Hub-synced profiles can sit in any folder of a multi-root workspace.
+      const workspaceRoots = (vscode.workspace.workspaceFolders ?? []).map(
+        (folder) => folder.uri.fsPath,
+      );
+      if (workspaceRoots.length > 0) {
         try {
-          await cleanupHubProfiles(workspaceRoot, state.logger);
+          for (const workspaceRoot of workspaceRoots) {
+            await cleanupHubProfiles(workspaceRoot, state.logger);
+          }
         } catch (error) {
           state.logger.error("Failed to clean up hub-synced profiles, skipping profile reload", {
             error,

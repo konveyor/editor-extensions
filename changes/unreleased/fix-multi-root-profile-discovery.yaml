@@ -1,0 +1,4 @@
+kind: bugfix
+description: >
+  discover and watch analysis profiles in every folder of a multi-root workspace,
+  not only the first one, and clean up hub-synced profiles in all of them
