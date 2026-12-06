@@ -5,6 +5,8 @@ import * as os from "os";
 import {
   discoverInTreeProfiles,
   discoverHubSyncedProfiles,
+  discoverInTreeProfilesInRoots,
+  discoverHubSyncedProfilesInRoots,
   getHubProfilesDir,
 } from "../inTreeProfiles";
 
@@ -304,5 +306,91 @@ describe("getHubProfilesDir", () => {
   it("should return the correct hub profiles directory path", () => {
     const result = getHubProfilesDir("/workspace");
     expect(result).toBe(path.join("/workspace", ".konveyor", "hub-profiles"));
+  });
+});
+
+describe("multi-root profile discovery", () => {
+  let tempDir: string;
+  let rootA: string;
+  let rootB: string;
+
+  const writeProfile = async (root: string, dir: string, id: string, name: string) => {
+    const profileDir = path.join(root, ".konveyor", dir, id);
+    await fs.mkdir(profileDir, { recursive: true });
+    await fs.writeFile(
+      path.join(profileDir, "profile.yaml"),
+      `metadata:
+  name: "${name}"
+  id: "${id}"
+
+spec:
+  labelSelector: "konveyor.io/target=quarkus"
+`,
+    );
+  };
+
+  beforeEach(async () => {
+    tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "konveyor-multiroot-"));
+    rootA = path.join(tempDir, "service-a");
+    rootB = path.join(tempDir, "service-b");
+    await fs.mkdir(rootA, { recursive: true });
+    await fs.mkdir(rootB, { recursive: true });
+  });
+
+  afterEach(async () => {
+    await fs.rm(tempDir, { recursive: true, force: true });
+  });
+
+  it("should return no profiles for no workspace folders", async () => {
+    expect(await discoverInTreeProfilesInRoots([])).toEqual([]);
+    expect(await discoverHubSyncedProfilesInRoots([])).toEqual([]);
+  });
+
+  it("should discover in-tree profiles from every folder, in folder order", async () => {
+    await writeProfile(rootA, "profiles", "profile-a", "Profile A");
+    await writeProfile(rootB, "profiles", "profile-b", "Profile B");
+
+    const result = await discoverInTreeProfilesInRoots([rootA, rootB]);
+
+    expect(result.map((p) => p.id)).toEqual(["profile-a", "profile-b"]);
+  });
+
+  it("should find profiles in a folder other than the first", async () => {
+    await writeProfile(rootB, "profiles", "only-in-b", "Only in B");
+
+    const result = await discoverInTreeProfilesInRoots([rootA, rootB]);
+
+    expect(result.map((p) => p.id)).toEqual(["only-in-b"]);
+  });
+
+  it("should keep a profile id defined in two folders once, from the first folder", async () => {
+    await writeProfile(rootA, "profiles", "shared", "Shared from A");
+    await writeProfile(rootB, "profiles", "shared", "Shared from B");
+
+    const result = await discoverInTreeProfilesInRoots([rootA, rootB]);
+
+    expect(result).toHaveLength(1);
+    expect(result[0].name).toBe("Shared from A");
+  });
+
+  it("should discover hub-synced profiles from every folder", async () => {
+    await writeProfile(rootA, "hub-profiles", "hub-a", "Hub A");
+    await writeProfile(rootB, "hub-profiles", "hub-b", "Hub B");
+
+    const result = await discoverHubSyncedProfilesInRoots([rootA, rootB]);
+
+    expect(result.map((p) => p.id)).toEqual(["hub-a", "hub-b"]);
+  });
+
+  it("should not mix in-tree and hub-synced profiles", async () => {
+    await writeProfile(rootA, "profiles", "local-a", "Local A");
+    await writeProfile(rootB, "hub-profiles", "hub-b", "Hub B");
+
+    expect((await discoverInTreeProfilesInRoots([rootA, rootB])).map((p) => p.id)).toEqual([
+      "local-a",
+    ]);
+    expect((await discoverHubSyncedProfilesInRoots([rootA, rootB])).map((p) => p.id)).toEqual([
+      "hub-b",
+    ]);
   });
 });

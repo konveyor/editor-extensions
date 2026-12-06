@@ -2,7 +2,7 @@ import * as vscode from "vscode";
 import { AnalysisProfile } from "@editor-extensions/shared";
 import { ExtensionState } from "../../extensionState";
 import { getBundledProfiles } from "./bundledProfiles";
-import { discoverInTreeProfiles, discoverHubSyncedProfiles } from "./inTreeProfiles";
+import { discoverInTreeProfilesInRoots, discoverHubSyncedProfilesInRoots } from "./inTreeProfiles";
 
 const USER_PROFILE_KEY = "userProfiles";
 const ACTIVE_PROFILE_KEY = "activeProfileId";
@@ -44,19 +44,22 @@ export function getActiveProfileId(context: vscode.ExtensionContext): string | u
 }
 
 export async function getAllProfiles(context: vscode.ExtensionContext): Promise<AnalysisProfile[]> {
-  const workspaceRoot = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
+  // Every folder of a multi-root workspace, not only the first.
+  const workspaceRoots = (vscode.workspace.workspaceFolders ?? []).map(
+    (folder) => folder.uri.fsPath,
+  );
 
   let profiles: AnalysisProfile[] = [];
 
-  if (workspaceRoot) {
+  if (workspaceRoots.length > 0) {
     // Check for hub-synced profiles in .konveyor/hub-profiles/ (managed by the extension)
-    const hubProfiles = await discoverHubSyncedProfiles(workspaceRoot);
+    const hubProfiles = await discoverHubSyncedProfilesInRoots(workspaceRoots);
     if (hubProfiles.length > 0) {
       return hubProfiles;
     }
 
     // Check for user-managed in-tree profiles in .konveyor/profiles/
-    const inTreeProfiles = await discoverInTreeProfiles(workspaceRoot);
+    const inTreeProfiles = await discoverInTreeProfilesInRoots(workspaceRoots);
     profiles = [...profiles, ...inTreeProfiles];
   }
 
