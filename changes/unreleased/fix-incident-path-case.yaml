@@ -1,0 +1,4 @@
+kind: bugfix
+description: >
+  show incident file paths in the analysis view in their own casing instead of
+  all lower case
