@@ -110,3 +110,27 @@ export function workspaceRelative(repoRelativePaths: string[], workspaceSubdir: 
     .map((p) => p.slice(prefix.length + 1))
     .filter(Boolean);
 }
+
+export type UpstreamStatus =
+  | { kind: "unset" }
+  | { kind: "matches" }
+  | { kind: "other"; ref: string };
+
+/**
+ * Whether an existing local branch tracks the run's branch on `remote`.
+ * Pulling it is only safe when it does: a branch tracking another ref (say
+ * `origin/main`) would pull that ref instead of the run's commits.
+ */
+export function upstreamStatus(
+  upstream: { remote: string; name: string } | undefined,
+  remote: string,
+  branch: string,
+): UpstreamStatus {
+  if (!upstream) {
+    return { kind: "unset" };
+  }
+  if (upstream.remote === remote && upstream.name === branch) {
+    return { kind: "matches" };
+  }
+  return { kind: "other", ref: `${upstream.remote}/${upstream.name}` };
+}

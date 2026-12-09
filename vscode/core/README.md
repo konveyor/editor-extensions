@@ -86,10 +86,14 @@ to work with that branch in the editor:
   the run's branch with its commits, syncs the application's analysis profile
   from the Hub, activates it, and runs analysis. What analysis still reports is
   what is left to migrate: fix it with Get Solution or the agent, then push to
-  keep the migration on the run's branch. Your working tree must be clean.
-  If the application has no Hub profile, the command says so and asks before
-  analyzing with your current profile, whose targets may differ from the ones
-  the run used.
+  keep the migration on the run's branch. Your working tree must be clean,
+  and an existing local copy of the branch must track the run's branch on the
+  remote (the command stops if it tracks something else). The editor
+  remembers which Hub application the branch belongs to, so profile sync and
+  the cluster commands keep working on it. If the application has no Hub
+  profile, or the sync fails, the command says so and asks before analyzing
+  with your current profile, whose targets may differ from the ones the run
+  used.
 - **Review the results** to adopt only some of the run's changes into the
   branch you are on. The run's changed files appear in the Migration
   Assistant's review list as proposals, compared with your current files.

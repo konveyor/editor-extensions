@@ -8,6 +8,7 @@ import type { ExtensionState } from "../extensionState";
 import type { HubApplication } from "../clients/ProfileSyncClient";
 import { getRepositoryInfo, type RepositoryInfo } from "../utilities/git";
 import { HubAgentApi } from "./hubAgentApi";
+import { resolveWorkspaceApplication } from "./applicationAssociation";
 
 export interface HubContext {
   api: HubAgentApi;
@@ -35,7 +36,13 @@ export async function resolveHubContext(
     vscode.window.showWarningMessage("The workspace is not a git repository with a remote.");
     return null;
   }
-  const application = await profileSync.findApplicationForWorkspace(repoInfo);
+  // A run branch the extension checked out keeps the application it came
+  // from, which the Hub's own match (by branch) would no longer find.
+  const application = await resolveWorkspaceApplication(
+    state.extensionContext.workspaceState,
+    profileSync,
+    repoInfo,
+  );
   if (!application) {
     vscode.window.showWarningMessage(
       `No Hub application matches this repository (${repoInfo.remoteUrl}). Add it to the Hub inventory first.`,

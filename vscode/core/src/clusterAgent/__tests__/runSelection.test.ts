@@ -6,6 +6,7 @@ import {
   reviewablePaths,
   runsForApplication,
   targetBranch,
+  upstreamStatus,
   workspaceRelative,
 } from "../runSelection";
 
@@ -98,5 +99,27 @@ describe("changedOnBothSides", () => {
     expect(changedOnBothSides("v0", "v0", "theirs")).toBe(false); // only the run changed it
     expect(changedOnBothSides("v0", "mine", "v0")).toBe(false); // only the developer did
     expect(changedOnBothSides("v0", "same", "same")).toBe(false); // both made the same change
+  });
+});
+
+describe("upstreamStatus", () => {
+  it("is unset when the local branch tracks nothing", () => {
+    expect(upstreamStatus(undefined, "origin", "konveyor/run-1")).toEqual({ kind: "unset" });
+  });
+
+  it("matches when the local branch tracks the run's branch on the remote", () => {
+    expect(
+      upstreamStatus({ remote: "origin", name: "konveyor/run-1" }, "origin", "konveyor/run-1"),
+    ).toEqual({ kind: "matches" });
+  });
+
+  it("names the other ref when the local branch tracks something else", () => {
+    expect(upstreamStatus({ remote: "origin", name: "main" }, "origin", "konveyor/run-1")).toEqual({
+      kind: "other",
+      ref: "origin/main",
+    });
+    expect(
+      upstreamStatus({ remote: "fork", name: "konveyor/run-1" }, "origin", "konveyor/run-1"),
+    ).toEqual({ kind: "other", ref: "fork/konveyor/run-1" });
   });
 });

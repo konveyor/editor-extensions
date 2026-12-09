@@ -73,6 +73,13 @@ interface RepositoryState {
 
 interface Branch {
   name?: string;
+  upstream?: UpstreamRef;
+}
+
+/** The remote branch a local branch tracks: `remote` "origin", `name` "main". */
+export interface UpstreamRef {
+  remote: string;
+  name: string;
 }
 
 interface Remote {
