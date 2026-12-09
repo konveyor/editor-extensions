@@ -36,6 +36,10 @@ export interface SyncResult {
   profilesFound: number;
   profilesSynced: number;
   error?: string;
+  /** The application the profiles were synced for, when one was found. */
+  applicationId?: number;
+  /** Hub IDs of the profiles that this sync downloaded (and so are current). */
+  syncedProfileIds?: number[];
 }
 
 export interface LLMProxyConfig {
@@ -284,9 +288,15 @@ export class ProfileSyncClient {
   }
 
   /**
-   * Sync profiles for the given repository
+   * Sync profiles for the given repository. Pass `knownApplication` to sync a
+   * known application instead of resolving one from the repository (whose
+   * current branch may no longer match it).
    */
-  public async syncProfiles(repoInfo: RepositoryInfo, syncDir: string): Promise<SyncResult> {
+  public async syncProfiles(
+    repoInfo: RepositoryInfo,
+    syncDir: string,
+    knownApplication?: HubApplication,
+  ): Promise<SyncResult> {
     if (!this.isConnected) {
       throw new ProfileSyncClientError("Profile sync client is not connected");
     }
@@ -300,7 +310,7 @@ export class ProfileSyncClient {
       });
 
       // 1. Find application matching workspace
-      const application = await this.findApplicationForWorkspace(repoInfo);
+      const application = knownApplication ?? (await this.findApplicationForWorkspace(repoInfo));
 
       if (!application) {
         return {
@@ -326,15 +336,17 @@ export class ProfileSyncClient {
           success: true,
           profilesFound: 0,
           profilesSynced: 0,
+          applicationId: application.id,
+          syncedProfileIds: [],
         };
       }
 
       // 3. Download and extract each profile
-      let syncedCount = 0;
+      const syncedProfileIds: number[] = [];
       for (const profile of profiles) {
         try {
           await this.downloadAndExtractProfile(profile.id, application.id, syncDir);
-          syncedCount++;
+          syncedProfileIds.push(profile.id);
           this.logger.info(`Synced profile ${profile.id}: ${profile.name}`);
         } catch (error) {
           this.logger.error(`Failed to sync profile ${profile.id}`, error);
@@ -345,7 +357,9 @@ export class ProfileSyncClient {
       return {
         success: true,
         profilesFound: profiles.length,
-        profilesSynced: syncedCount,
+        profilesSynced: syncedProfileIds.length,
+        applicationId: application.id,
+        syncedProfileIds,
       };
     } catch (error) {
       this.logger.error("Profile sync failed", error);
@@ -595,7 +609,7 @@ export class ProfileSyncClient {
    * Returns null if no matching application found.
    * Throws error if match is ambiguous.
    **/
-  private async findApplicationForWorkspace(
+  public async findApplicationForWorkspace(
     repoInfo: RepositoryInfo,
   ): Promise<HubApplication | null> {
     // Step 1: Generate URL variations we'll match against
@@ -658,6 +672,12 @@ export class ProfileSyncClient {
     }
 
     return result;
+  }
+
+  /** The Hub application with this ID, or null if the Hub no longer has it. */
+  public async getApplication(applicationId: number): Promise<HubApplication | null> {
+    const applications = await this.fetchAllApplications();
+    return applications.find((app) => app.id === applicationId) ?? null;
   }
 
   /**
