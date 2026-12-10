@@ -140,10 +140,18 @@ export interface PendingBatchReviewFile {
   hasError?: boolean;
 }
 
+/** A workspace folder as the webview sees it. */
+export interface WorkspaceFolderRef {
+  /** The folder as a `file://` URI. */
+  uri: string;
+  /** The folder's name in the workspace (`vscode.WorkspaceFolder.name`). */
+  name: string;
+}
+
 export interface ExtensionData {
   workspaceRoot: string;
-  /** All workspace folders as `file://` URIs, in workspace order. */
-  workspaceRoots?: string[];
+  /** All workspace folders, in workspace order. */
+  workspaceRoots?: WorkspaceFolderRef[];
   ruleSets: RuleSet[];
   enhancedIncidents: EnhancedIncident[];
   isAnalyzing: boolean;

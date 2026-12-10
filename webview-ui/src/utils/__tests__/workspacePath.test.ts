@@ -48,6 +48,20 @@ describe("getWorkspaceRelativePath", () => {
     );
   });
 
+  it("prefixes each folder's workspace name, so folders with the same directory name stay distinct", () => {
+    const roots = [
+      { uri: "file:///work/customer-a/app", name: "customer-a" },
+      { uri: "file:///work/customer-b/app", name: "customer-b" },
+    ];
+
+    expect(getWorkspaceRelativePath("/work/customer-a/app/src/Main.java", roots)).toBe(
+      "customer-a/src/Main.java",
+    );
+    expect(getWorkspaceRelativePath("/work/customer-b/app/src/Main.java", roots)).toBe(
+      "customer-b/src/Main.java",
+    );
+  });
+
   it("returns undefined for a file outside every workspace folder", () => {
     expect(
       getWorkspaceRelativePath("/tmp/other/File.java", ["file:///home/user/project"]),
@@ -84,5 +98,27 @@ describe("getIncidentDisplayPath", () => {
     expect(getIncidentDisplayPath(incident("file:///home/user/api/pom.xml"), roots[0], roots)).toBe(
       "api/pom.xml",
     );
+  });
+
+  it("uses the workspace folder names when two folders share a directory name", () => {
+    const roots = [
+      { uri: "file:///work/customer-a/app", name: "customer-a" },
+      { uri: "file:///work/customer-b/app", name: "customer-b" },
+    ];
+
+    expect(
+      getIncidentDisplayPath(
+        incident("file:///work/customer-a/app/src/Main.java"),
+        roots[0].uri,
+        roots,
+      ),
+    ).toBe("customer-a/src/Main.java");
+    expect(
+      getIncidentDisplayPath(
+        incident("file:///work/customer-b/app/src/Main.java"),
+        roots[0].uri,
+        roots,
+      ),
+    ).toBe("customer-b/src/Main.java");
   });
 });

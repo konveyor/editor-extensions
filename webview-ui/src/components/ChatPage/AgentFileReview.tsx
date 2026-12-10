@@ -2,7 +2,7 @@ import React, { useState, useCallback, useMemo } from "react";
 import type { PendingBatchReviewFile } from "@editor-extensions/shared";
 import { filterLineEndingOnlyChanges } from "@editor-extensions/shared";
 import { useExtensionStore } from "../../store/store";
-import { getWorkspaceRelativePath } from "../../utils/workspacePath";
+import { getWorkspaceRelativePath, type WorkspaceRoot } from "../../utils/workspacePath";
 import "./AgentFileReview.css";
 
 interface DiffStats {
@@ -23,7 +23,7 @@ function computeDiffStats(diff: string): DiffStats {
   return { additions, deletions };
 }
 
-function stripWorkspaceRoot(filePath: string, workspaceRoots: string[]): string {
+function stripWorkspaceRoot(filePath: string, workspaceRoots: WorkspaceRoot[]): string {
   return getWorkspaceRelativePath(filePath, workspaceRoots) ?? filePath.replace(/\\/g, "/");
 }
 

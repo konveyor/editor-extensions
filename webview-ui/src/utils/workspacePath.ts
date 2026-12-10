@@ -1,4 +1,11 @@
 import path from "path-browserify";
+import type { WorkspaceFolderRef } from "@editor-extensions/shared";
+
+/**
+ * A workspace folder: its `file://` URI, or the URI together with the folder's name in
+ * the workspace. Without a name, the last segment of the folder's path is used.
+ */
+export type WorkspaceRoot = string | WorkspaceFolderRef;
 
 /**
  * Normalizes a workspace root or file location to a forward-slash path without a
@@ -33,25 +40,32 @@ function toComparable(value: string): string {
 
 /**
  * Returns `filePath` relative to the workspace folder that contains it. When there is
- * more than one workspace folder, the folder name is prepended, as
- * `vscode.workspace.asRelativePath` does. The longest matching root wins, so nested
- * folders resolve to the innermost one.
+ * more than one workspace folder, the folder's workspace name is prepended, as
+ * `vscode.workspace.asRelativePath` does, so folders with the same directory name
+ * (e.g. `/work/customer-a/app` and `/work/customer-b/app`) can still be told apart.
+ * The longest matching root wins, so nested folders resolve to the innermost one.
  *
  * @returns the display path, or `undefined` if the file is not inside any workspace folder
  */
 export function getWorkspaceRelativePath(
   filePath: string,
-  workspaceRoots: string[],
+  workspaceRoots: WorkspaceRoot[],
 ): string | undefined {
   const normalizedPath = normalizeWorkspacePath(filePath);
   const comparablePath = toComparable(normalizedPath);
-  const roots = workspaceRoots.map(normalizeWorkspacePath).filter(Boolean);
+  const roots = workspaceRoots
+    .map((root) => {
+      const rootPath = normalizeWorkspacePath(typeof root === "string" ? root : root.uri);
+      const name = (typeof root === "string" ? "" : root.name) || path.basename(rootPath);
+      return { rootPath, name };
+    })
+    .filter((root) => root.rootPath);
 
-  let match: string | undefined;
+  let match: { rootPath: string; name: string } | undefined;
   for (const root of roots) {
     if (
-      comparablePath.startsWith(toComparable(root) + "/") &&
-      (!match || root.length > match.length)
+      comparablePath.startsWith(toComparable(root.rootPath) + "/") &&
+      (!match || root.rootPath.length > match.rootPath.length)
     ) {
       match = root;
     }
@@ -60,6 +74,6 @@ export function getWorkspaceRelativePath(
     return undefined;
   }
 
-  const relativePath = normalizedPath.slice(match.length + 1);
-  return roots.length > 1 ? `${path.basename(match)}/${relativePath}` : relativePath;
+  const relativePath = normalizedPath.slice(match.rootPath.length + 1);
+  return roots.length > 1 ? `${match.name}/${relativePath}` : relativePath;
 }

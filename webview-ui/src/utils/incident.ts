@@ -1,6 +1,6 @@
 import path from "path-browserify";
 import { Incident } from "@editor-extensions/shared";
-import { getWorkspaceRelativePath } from "./workspacePath";
+import { getWorkspaceRelativePath, type WorkspaceRoot } from "./workspacePath";
 
 export function getIncidentFile(incident: Incident): string {
   return path.basename(incident.uri.replace(/\\/g, "/"));
@@ -33,7 +33,7 @@ export function getIncidentRelativePath(incident: Incident, workspaceRoot: strin
 export function getIncidentDisplayPath(
   incident: Incident,
   workspaceRoot: string,
-  workspaceRoots: string[] = [],
+  workspaceRoots: WorkspaceRoot[] = [],
 ): string {
   if (workspaceRoots.length > 1) {
     const displayPath = getWorkspaceRelativePath(incident.uri, workspaceRoots);

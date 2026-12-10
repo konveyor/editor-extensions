@@ -100,9 +100,10 @@ class VsCodeExtension {
       serverState: "initial",
       solutionScope: undefined,
       workspaceRoot: paths.workspaceRepo.toString(true),
-      workspaceRoots: (vscode.workspace.workspaceFolders ?? []).map((folder) =>
-        folder.uri.toString(true),
-      ),
+      workspaceRoots: (vscode.workspace.workspaceFolders ?? []).map((folder) => ({
+        uri: folder.uri.toString(true),
+        name: folder.name,
+      })),
       chatMessages: [],
       solutionState: "none",
       solutionServerEnabled: false,

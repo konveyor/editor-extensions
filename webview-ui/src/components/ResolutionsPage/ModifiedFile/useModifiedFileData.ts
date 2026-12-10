@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { ModifiedFileMessageValue } from "@editor-extensions/shared";
-import { getWorkspaceRelativePath } from "../../../utils/workspacePath";
+import { getWorkspaceRelativePath, type WorkspaceRoot } from "../../../utils/workspacePath";
 
 /**
  * Normalized data for read-only ModifiedFile display
@@ -20,7 +20,7 @@ export interface NormalizedFileData {
 export const useModifiedFileData = (
   data: ModifiedFileMessageValue,
   workspaceRoot?: string,
-  workspaceRoots: string[] = [],
+  workspaceRoots: WorkspaceRoot[] = [],
 ): NormalizedFileData => {
   return useMemo(() => {
     const normalizedPath = data.path.replace(/\\/g, "/");
