@@ -60,6 +60,15 @@ describe("getIncidentRelativePath", () => {
 
     expect(getIncidentRelativePath(incident, workspaceRoot)).toBe("file:///opt/Other/Lib.java");
   });
+
+  it("does not strip a sibling directory that shares the root's prefix", () => {
+    const incident = { ...baseIncident, uri: "file:///work/app-tests/Main.java" };
+    const workspaceRoot = "file:///work/app";
+
+    expect(getIncidentRelativePath(incident, workspaceRoot)).toBe(
+      "file:///work/app-tests/Main.java",
+    );
+  });
 });
 
 describe("getIncidentRelativeDir casing", () => {

@@ -35,5 +35,9 @@ export function getIncidentRelativePath(incident: Incident, workspaceRoot: strin
   const normalizedRoot = workspaceRoot.replace(/\\/g, "/").replace(/\/$/, "");
   const normalizedIncidentPath = incident.uri.replace(/\\/g, "/");
 
-  return stripRootPrefix(normalizedIncidentPath, normalizedRoot) ?? normalizedIncidentPath;
+  // Match the root only at a directory boundary: a bare prefix would let root
+  // `file:///work/app` strip the front of `file:///work/app-tests/Main.java`
+  // and show `-tests/Main.java`.
+  const relative = stripRootPrefix(normalizedIncidentPath, normalizedRoot + "/");
+  return relative === undefined ? normalizedIncidentPath : "/" + relative;
 }
