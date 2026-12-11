@@ -172,6 +172,28 @@ describe("boundLogValue", () => {
     );
     expect(out).toContain("[Truncated]");
   });
+
+  it("reads only the kept entries of a large map or set", () => {
+    let read = 0;
+    const counted = function* <T>(values: Iterable<T>) {
+      for (const v of values) {
+        read += 1;
+        yield v;
+      }
+    };
+    const map = new Map(Array.from({ length: 100000 }, (_, i) => [i, i] as [number, number]));
+    const set = new Set(Array.from({ length: 100000 }, (_, i) => i));
+    const mapEntries = map.entries.bind(map);
+    const setValues = set.values.bind(set);
+    map.entries = () => counted(mapEntries()) as MapIterator<[number, number]>;
+    set.values = () => counted(setValues()) as SetIterator<number>;
+
+    expect(boundLogValue({ map, set }, small)).toEqual({
+      map: [[0, 0], [1, 1], [2, 2], "... 99997 more items"],
+      set: [0, 1, 2, "... 99997 more items"],
+    });
+    expect(read).toBeLessThanOrEqual(2 * (small.maxEntries + 1));
+  });
 });
 
 describe("boundedLogFormat", () => {
@@ -209,6 +231,27 @@ describe("boundedLogFormat", () => {
     const { logger, lines } = captureLogger({ maxStringLength: 100 });
     logger.info("y".repeat(5000));
     expect(JSON.parse(lines[0]).message).toContain("more characters");
+  });
+
+  it("shares one node budget across all fields of a record", () => {
+    const { logger, lines } = captureLogger({
+      ...small,
+      maxEntries: 10,
+      maxKeys: 20,
+      maxNodes: 30,
+    });
+    const field = () => Array.from({ length: 10 }, () => 1);
+    const meta: Record<string, unknown> = {};
+    for (let i = 0; i < 10; i++) {
+      meta[`f${i}`] = field();
+    }
+    logger.info("many fields", meta);
+    const record = JSON.parse(lines[0]);
+    const kept = Object.keys(meta)
+      .flatMap((key) => (Array.isArray(record[key]) ? record[key] : [record[key]]))
+      .filter((v: unknown) => v === 1).length;
+    expect(kept).toBeLessThan(30);
+    expect(lines[0]).toContain("[Truncated]");
   });
 
   it("does not touch the level", () => {

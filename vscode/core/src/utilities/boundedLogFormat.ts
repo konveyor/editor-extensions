@@ -33,8 +33,18 @@ export function boundLogValue(
   value: unknown,
   options: BoundedLogOptions = DEFAULT_BOUNDED_LOG_OPTIONS,
 ): unknown {
+  return createBounder(options)(value);
+}
+
+/**
+ * Returns a function that bounds values like boundLogValue, with one maxNodes
+ * budget shared by every call. boundedLogFormat uses one per log record, so
+ * the budget covers the whole record and not each of its fields.
+ */
+function createBounder(options: BoundedLogOptions): (value: unknown) => unknown {
   const ancestors = new Set<object>();
   let nodes = 0;
+  const spent = () => nodes >= options.maxNodes;
 
   const visit = (current: unknown, depth: number): unknown => {
     nodes += 1;
@@ -86,10 +96,10 @@ export function boundLogValue(
         return boundEntries(obj, depth);
       }
       if (obj instanceof Set) {
-        return boundEntries(Array.from(obj), depth);
+        return boundIterable(obj.values(), obj.size, depth);
       }
       if (obj instanceof Map) {
-        return boundEntries(Array.from(obj.entries()), depth);
+        return boundIterable(obj.entries(), obj.size, depth);
       }
 
       const toJSON = (obj as { toJSON?: unknown }).toJSON;
@@ -104,6 +114,10 @@ export function boundLogValue(
       const out: Record<string, unknown> = {};
       const keys = Object.keys(obj);
       for (const key of keys.slice(0, options.maxKeys)) {
+        if (spent()) {
+          out[key] = "[Truncated]";
+          break;
+        }
         try {
           out[key] = visit((obj as Record<string, unknown>)[key], depth + 1);
         } catch {
@@ -119,15 +133,31 @@ export function boundLogValue(
     }
   };
 
-  const boundEntries = (entries: unknown[], depth: number): unknown[] => {
-    const out = entries.slice(0, options.maxEntries).map((entry) => visit(entry, depth + 1));
-    if (entries.length > options.maxEntries) {
-      out.push(`... ${entries.length - options.maxEntries} more items`);
+  const boundEntries = (entries: unknown[], depth: number): unknown[] =>
+    boundIterable(entries.values(), entries.length, depth);
+
+  // Visits at most maxEntries values of the iterator, so a large Map or Set is
+  // never copied as a whole.
+  const boundIterable = (values: Iterator<unknown>, size: number, depth: number): unknown[] => {
+    const out: unknown[] = [];
+    for (
+      let next = values.next();
+      !next.done && out.length < options.maxEntries;
+      next = values.next()
+    ) {
+      if (spent()) {
+        out.push("[Truncated]");
+        break;
+      }
+      out.push(visit(next.value, depth + 1));
+    }
+    if (size > options.maxEntries) {
+      out.push(`... ${size - options.maxEntries} more items`);
     }
     return out;
   };
 
-  return visit(value, 0);
+  return (value: unknown) => visit(value, 0);
 }
 
 /**
@@ -137,11 +167,13 @@ export function boundLogValue(
  */
 export const boundedLogFormat = winston.format((info, opts): winston.Logform.TransformableInfo => {
   const options = { ...DEFAULT_BOUNDED_LOG_OPTIONS, ...(opts as Partial<BoundedLogOptions>) };
+  // One budget for the whole record, so many fields cannot add up past maxNodes.
+  const bound = createBounder(options);
   for (const key of Object.keys(info)) {
     if (key === "level") {
       continue;
     }
-    info[key] = boundLogValue(info[key], options);
+    info[key] = bound(info[key]);
   }
   return info;
 });
