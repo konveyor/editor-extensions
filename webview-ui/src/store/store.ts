@@ -16,6 +16,7 @@ import type {
   AgentChatMessage,
   AgentContentBlockType,
   AgentConfig,
+  WorkspaceFolderRef,
 } from "@editor-extensions/shared";
 
 const MAX_CHAT_MESSAGES = 50000;
@@ -44,6 +45,7 @@ interface ExtensionStore {
 
   // Config state
   workspaceRoot: string;
+  workspaceRoots: WorkspaceFolderRef[];
   configErrors: ConfigError[];
   solutionState: SolutionState;
   solutionScope?: Scope;
@@ -178,6 +180,7 @@ export const useExtensionStore = create<ExtensionStore>()(
       isInitializingServer: false,
       activeDecorators: {},
       workspaceRoot: "/",
+      workspaceRoots: [],
       configErrors: [],
       solutionState: "none",
       solutionScope: undefined,
