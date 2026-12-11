@@ -1,0 +1,8 @@
+kind: bugfix
+
+description: >
+  sync Hub profiles for every folder of a multi-root workspace against its own
+  git repository instead of only the first folder
+
+extensions:
+  - core
