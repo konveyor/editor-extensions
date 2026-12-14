@@ -16,7 +16,7 @@ import {
   Position,
 } from "vscode";
 import { cleanRuleSets, loadResultsFromDataFolder, loadRuleSets, loadStaticResults } from "./data";
-import { EnhancedIncident, RuleSet, createConfigError } from "@editor-extensions/shared";
+import { EnhancedIncident, RuleSet } from "@editor-extensions/shared";
 import { renderPrompt } from "@editor-extensions/prompts";
 import {
   updateAnalyzerPath,
@@ -47,7 +47,11 @@ import { runHealthCheck, formatHealthCheckReport } from "./healthCheck";
 import { getHealthCheckRegistry } from "./extension";
 import type { CheckStatus } from "./healthCheck/types";
 import { getRepositoryInfo } from "./utilities/git";
-import { syncWorkspaceProfiles, type ProfileSyncFolder } from "./hub/workspaceProfileSync";
+import {
+  getProfileSyncConfigError,
+  syncWorkspaceProfiles,
+  type ProfileSyncFolder,
+} from "./hub/workspaceProfileSync";
 import { getHubProfilesDir } from "./utilities/profiles/inTreeProfiles";
 
 const isWindows = process.platform === "win32";
@@ -797,6 +801,7 @@ const commandsMap: (
           ? vscode.workspace.workspaceFolders.map((folder) => ({
               uri: folder.uri.toString(),
               fsPath: folder.uri.fsPath,
+              name: folder.name,
             }))
           : [
               {
@@ -831,22 +836,16 @@ const commandsMap: (
           return;
         }
 
-        // Manage ConfigErrors based on the combined result of all folders
+        // Manage ConfigErrors based on the combined result of all folders. A failed folder is
+        // shown here even during a silent sync, which otherwise only logs it.
+        const configError = getProfileSyncConfigError(sync);
         state.mutate((draft) => {
           // Clear previous profile sync errors
           draft.configErrors = draft.configErrors.filter(
             (e) => e.type !== "no-hub-profiles" && e.type !== "hub-profile-sync-failed",
           );
-
-          if (sync.profilesFound === 0) {
-            // Add ConfigError if no profiles were found (either no application or application has no profiles)
-            draft.configErrors.push(createConfigError.noHubProfiles());
-          } else if (sync.profilesFound > sync.profilesSynced) {
-            // Add ConfigError if some profiles failed to sync
-            const failedCount = sync.profilesFound - sync.profilesSynced;
-            draft.configErrors.push(
-              createConfigError.hubProfileSyncFailed(failedCount, sync.profilesFound),
-            );
+          if (configError) {
+            draft.configErrors.push(configError);
           }
         });
 

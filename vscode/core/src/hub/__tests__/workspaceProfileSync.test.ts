@@ -1,7 +1,11 @@
 import expect from "expect";
 import type { SyncResult } from "../../clients/ProfileSyncClient";
 import type { RepositoryInfo } from "../../utilities/git";
-import { syncWorkspaceProfiles, type ProfileSyncFolder } from "../workspaceProfileSync";
+import {
+  getProfileSyncConfigError,
+  syncWorkspaceProfiles,
+  type ProfileSyncFolder,
+} from "../workspaceProfileSync";
 
 const folder = (name: string): ProfileSyncFolder => ({
   uri: `file:///work/${name}`,
@@ -84,5 +88,68 @@ describe("syncWorkspaceProfiles", () => {
     expect(result.synced.map((s) => s.folder.fsPath)).toEqual(["/work/web", "/work/batch"]);
     expect(result.profilesFound).toBe(5);
     expect(result.profilesSynced).toBe(2);
+  });
+
+  describe("getProfileSyncConfigError", () => {
+    it("reports a folder whose sync threw even when another folder synced", async () => {
+      const sync = await syncWorkspaceProfiles(
+        [
+          { ...folder("api"), name: "api" },
+          { ...folder("web"), name: "web" },
+        ],
+        {
+          getRepositoryInfo: async (uri) => {
+            if (uri.endsWith("/web")) {
+              throw new Error("git: not a repository");
+            }
+            return repo("api");
+          },
+          getHubProfilesDir: hubDir,
+          syncProfiles: async () => ok(2),
+        },
+      );
+
+      // The totals alone look fully successful: the failed folder adds no profile counts.
+      expect(sync.profilesFound).toBe(2);
+      expect(sync.profilesSynced).toBe(2);
+      expect(getProfileSyncConfigError(sync)).toEqual({
+        type: "hub-profile-sync-failed",
+        message: "Failed to sync Hub profiles for 1 of 2 workspace folders",
+        error: "web: git: not a repository",
+      });
+    });
+
+    it("names a folder by its path when it has no workspace folder name", async () => {
+      const sync = await syncWorkspaceProfiles([folder("api")], {
+        getRepositoryInfo: async () => repo("api"),
+        getHubProfilesDir: hubDir,
+        syncProfiles: async () => {
+          throw new Error("Multiple applications match this repository");
+        },
+      });
+
+      expect(getProfileSyncConfigError(sync)?.error).toBe(
+        "api: Multiple applications match this repository",
+      );
+    });
+
+    it("keeps the existing errors when every folder synced", async () => {
+      const deps = (result: SyncResult) => ({
+        getRepositoryInfo: async () => repo("api"),
+        getHubProfilesDir: hubDir,
+        syncProfiles: async () => result,
+      });
+
+      const none = await syncWorkspaceProfiles([folder("api")], deps(ok(0)));
+      expect(getProfileSyncConfigError(none)?.type).toBe("no-hub-profiles");
+
+      const partial = await syncWorkspaceProfiles([folder("api")], deps(ok(3, 2)));
+      expect(getProfileSyncConfigError(partial)?.message).toBe(
+        "Failed to sync 1 of 3 profiles from Hub",
+      );
+
+      const all = await syncWorkspaceProfiles([folder("api")], deps(ok(3)));
+      expect(getProfileSyncConfigError(all)).toBeUndefined();
+    });
   });
 });

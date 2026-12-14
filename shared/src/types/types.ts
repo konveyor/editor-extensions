@@ -277,6 +277,15 @@ export const createConfigError = {
       error ||
       "Some profiles could not be downloaded from Hub. The profile bundles may not be ready yet.",
   }),
+
+  hubProfileSyncFoldersFailed: (
+    failedFolders: Array<{ name: string; error: string }>,
+    totalFolders: number,
+  ): ConfigError => ({
+    type: "hub-profile-sync-failed",
+    message: `Failed to sync Hub profiles for ${failedFolders.length} of ${totalFolders} workspace folders`,
+    error: failedFolders.map(({ name, error }) => `${name}: ${error}`).join("; "),
+  }),
 };
 
 export const createLLMError = {

@@ -1,3 +1,4 @@
+import { createConfigError, type ConfigError } from "@editor-extensions/shared";
 import type { SyncResult } from "../clients/ProfileSyncClient";
 import type { RepositoryInfo } from "../utilities/git";
 
@@ -7,6 +8,8 @@ export interface ProfileSyncFolder {
   uri: string;
   /** The folder's file system path, where its Hub profiles directory lives. */
   fsPath: string;
+  /** The workspace folder's name, shown when its sync fails. */
+  name?: string;
 }
 
 /** The sync of one folder that belongs to a git repository with a remote. */
@@ -88,4 +91,37 @@ export async function syncWorkspaceProfiles(
   }
 
   return summary;
+}
+
+function folderName(folder: ProfileSyncFolder): string {
+  return folder.name || folder.fsPath.split(/[\\/]/).filter(Boolean).pop() || folder.fsPath;
+}
+
+/**
+ * The Hub profile configuration error to show for a workspace sync, if any. A folder whose
+ * sync failed is reported by name even when other folders synced, because its profiles are
+ * missing from the totals and the sync would otherwise look successful.
+ */
+export function getProfileSyncConfigError(
+  sync: WorkspaceProfileSyncResult,
+): ConfigError | undefined {
+  if (sync.errors.length > 0) {
+    // Folders that reached Hub: every synced folder plus those whose sync threw.
+    const attempted = sync.synced.length + sync.errors.filter((e) => e.thrown).length;
+    return createConfigError.hubProfileSyncFoldersFailed(
+      sync.errors.map(({ folder, message }) => ({ name: folderName(folder), error: message })),
+      attempted,
+    );
+  }
+  if (sync.profilesFound === 0) {
+    // Either no application or the application has no profiles
+    return createConfigError.noHubProfiles();
+  }
+  if (sync.profilesFound > sync.profilesSynced) {
+    return createConfigError.hubProfileSyncFailed(
+      sync.profilesFound - sync.profilesSynced,
+      sync.profilesFound,
+    );
+  }
+  return undefined;
 }
