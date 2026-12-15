@@ -33,7 +33,7 @@ export function boundLogValue(
   value: unknown,
   options: BoundedLogOptions = DEFAULT_BOUNDED_LOG_OPTIONS,
 ): unknown {
-  return createBounder(options)(value);
+  return createBounder(options).bound(value);
 }
 
 /**
@@ -41,7 +41,10 @@ export function boundLogValue(
  * budget shared by every call. boundedLogFormat uses one per log record, so
  * the budget covers the whole record and not each of its fields.
  */
-function createBounder(options: BoundedLogOptions): (value: unknown) => unknown {
+function createBounder(options: BoundedLogOptions): {
+  bound: (value: unknown) => unknown;
+  spent: () => boolean;
+} {
   const ancestors = new Set<object>();
   let nodes = 0;
   const spent = () => nodes >= options.maxNodes;
@@ -102,13 +105,13 @@ function createBounder(options: BoundedLogOptions): (value: unknown) => unknown 
         return boundIterable(obj.entries(), obj.size, depth);
       }
 
-      const toJSON = (obj as { toJSON?: unknown }).toJSON;
-      if (typeof toJSON === "function") {
-        try {
+      try {
+        const toJSON = (obj as { toJSON?: unknown }).toJSON;
+        if (typeof toJSON === "function") {
           return visit(toJSON.call(obj), depth + 1);
-        } catch {
-          return "[Unserializable]";
         }
+      } catch {
+        return "[Unserializable]";
       }
 
       const out: Record<string, unknown> = {};
@@ -157,7 +160,7 @@ function createBounder(options: BoundedLogOptions): (value: unknown) => unknown 
     return out;
   };
 
-  return (value: unknown) => visit(value, 0);
+  return { bound: (value: unknown) => visit(value, 0), spent };
 }
 
 /**
@@ -168,12 +171,26 @@ function createBounder(options: BoundedLogOptions): (value: unknown) => unknown 
 export const boundedLogFormat = winston.format((info, opts): winston.Logform.TransformableInfo => {
   const options = { ...DEFAULT_BOUNDED_LOG_OPTIONS, ...(opts as Partial<BoundedLogOptions>) };
   // One budget for the whole record, so many fields cannot add up past maxNodes.
-  const bound = createBounder(options);
+  const { bound, spent } = createBounder(options);
+  // The message is bounded first so it still gets a real value when later
+  // fields use up the budget.
+  if ("message" in info) {
+    info.message = bound(info.message) as string;
+  }
+  let dropped = 0;
   for (const key of Object.keys(info)) {
-    if (key === "level") {
+    if (key === "level" || key === "message") {
+      continue;
+    }
+    if (spent()) {
+      delete info[key];
+      dropped += 1;
       continue;
     }
     info[key] = bound(info[key]);
+  }
+  if (dropped > 0) {
+    info["..."] = `[Truncated: ${dropped} more fields dropped]`;
   }
   return info;
 });

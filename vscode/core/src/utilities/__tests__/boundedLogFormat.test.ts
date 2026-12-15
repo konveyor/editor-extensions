@@ -254,6 +254,34 @@ describe("boundedLogFormat", () => {
     expect(lines[0]).toContain("[Truncated]");
   });
 
+  it("drops the fields left after the budget is spent and writes one marker", () => {
+    const { logger, lines } = captureLogger({ maxNodes: 50 });
+    const meta: Record<string, unknown> = {};
+    for (let i = 0; i < 5000; i++) {
+      meta[`field${i}`] = i;
+    }
+    logger.info("huge record", meta);
+    const record = JSON.parse(lines[0]);
+    expect(record.level).toBe("info");
+    expect(record.message).toBe("huge record");
+    expect(Object.keys(record).length).toBeLessThan(100);
+    expect(record["..."]).toMatch(/more fields dropped/);
+    expect(lines[0].match(/more fields dropped/g)).toHaveLength(1);
+  });
+
+  it("does not throw when a top level value has a throwing toJSON getter", () => {
+    const { logger, lines } = captureLogger();
+    const hostile = {
+      get toJSON(): never {
+        throw new Error("boom");
+      },
+    };
+    logger.info("hostile", { hostile, after: "still here" });
+    const record = JSON.parse(lines[0]);
+    expect(record.hostile).toBe("[Unserializable]");
+    expect(record.after).toBe("still here");
+  });
+
   it("does not touch the level", () => {
     const { logger, lines } = captureLogger({ maxStringLength: 2 });
     logger.warn("hello");
