@@ -24,7 +24,7 @@ const small: BoundedLogOptions = {
   maxNodes: 1000,
 };
 
-function captureLogger(options?: Partial<BoundedLogOptions>) {
+function captureLogger(options?: Partial<BoundedLogOptions>, timestamp = false) {
   const lines: string[] = [];
   const stream = new Writable({
     write(chunk, _encoding, callback) {
@@ -34,6 +34,7 @@ function captureLogger(options?: Partial<BoundedLogOptions>) {
   });
   const logger = winston.createLogger({
     format: winston.format.combine(
+      ...(timestamp ? [winston.format.timestamp()] : []),
       winston.format.errors({ stack: true }),
       boundedLogFormat(options),
       winston.format.json(),
@@ -267,6 +268,24 @@ describe("boundedLogFormat", () => {
     expect(Object.keys(record).length).toBeLessThan(100);
     expect(record["..."]).toMatch(/more fields dropped/);
     expect(lines[0].match(/more fields dropped/g)).toHaveLength(1);
+  });
+
+  it("keeps the timestamp of a record whose budget is spent", () => {
+    // Same format order as the extension logger: the timestamp is added first
+    // and ends up as the last key of the record.
+    const { logger, lines } = captureLogger({ maxNodes: 50 }, true);
+    const meta: Record<string, unknown> = {};
+    for (let i = 0; i < 5000; i++) {
+      meta[`field${i}`] = i;
+    }
+    logger.info("huge record", meta);
+    const record = JSON.parse(lines[0]);
+    expect(record.message).toBe("huge record");
+    expect(Number.isNaN(Date.parse(record.timestamp))).toBe(false);
+    // The message and the timestamp use two nodes, 48 fields use the rest.
+    expect(record.field47).toBe(47);
+    expect(record.field48).toBeUndefined();
+    expect(record["..."]).toBe("[Truncated: 4952 more fields dropped]");
   });
 
   it("does not throw when a top level value has a throwing toJSON getter", () => {

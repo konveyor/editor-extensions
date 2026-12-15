@@ -163,6 +163,9 @@ function createBounder(options: BoundedLogOptions): {
   return { bound: (value: unknown) => visit(value, 0), spent };
 }
 
+/** Fields that stay in a record after its node budget is spent, next to level. */
+const KEPT_FIELDS = ["message", "timestamp"];
+
 /**
  * A winston format that bounds every field of a log record, so that one
  * careless `logger.info("...", { bigObject })` cannot stall the extension host
@@ -172,14 +175,16 @@ export const boundedLogFormat = winston.format((info, opts): winston.Logform.Tra
   const options = { ...DEFAULT_BOUNDED_LOG_OPTIONS, ...(opts as Partial<BoundedLogOptions>) };
   // One budget for the whole record, so many fields cannot add up past maxNodes.
   const { bound, spent } = createBounder(options);
-  // The message is bounded first so it still gets a real value when later
-  // fields use up the budget.
-  if ("message" in info) {
-    info.message = bound(info.message) as string;
+  // The message and the timestamp are bounded first so they still get a real
+  // value when the other fields use up the budget.
+  for (const key of KEPT_FIELDS) {
+    if (key in info) {
+      info[key] = bound(info[key]);
+    }
   }
   let dropped = 0;
   for (const key of Object.keys(info)) {
-    if (key === "level" || key === "message") {
+    if (key === "level" || KEPT_FIELDS.includes(key)) {
       continue;
     }
     if (spent()) {
