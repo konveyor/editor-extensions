@@ -75,6 +75,18 @@ describe("getWorkspaceRelativePath", () => {
       "web/src/index.ts",
     );
   });
+
+  it("keeps a literal percent escape in a folder name", () => {
+    // `Uri.toString()` escapes the "%" of a folder named "app%20copy" as "%25".
+    const roots = [
+      { uri: "file:///tmp/app%2520copy", name: "app%20copy" },
+      { uri: "file:///tmp/web", name: "web" },
+    ];
+
+    expect(getWorkspaceRelativePath("/tmp/app%20copy/src/Main.java", roots)).toBe(
+      "app%20copy/src/Main.java",
+    );
+  });
 });
 
 describe("getIncidentDisplayPath", () => {
