@@ -1,0 +1,5 @@
+kind: bugfix
+description: >
+  Bundle the v0.11.1 rulesets, analyzer and providers instead of
+  v0.11.0-beta.1. The rulesets also have their own release tag in
+  collect-assets now, so they can move without republishing every binary.
