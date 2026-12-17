@@ -1,0 +1,5 @@
+kind: bugfix
+description: >
+  Get Solution prompts now take the migration direction from the profile's
+  source and target labels instead of its name, so the model is told it is
+  migrating "from eap7 to eap8" or "to quarkus" instead of "from New Profile"

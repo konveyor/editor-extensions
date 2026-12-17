@@ -1,4 +1,10 @@
-import { buildLabelSelector, buildLabelSelectorFromLabels } from "../labelSelector";
+import {
+  buildLabelSelector,
+  buildLabelSelectorFromLabels,
+  formatMigrationDirection,
+  parseMigrationLabels,
+  resolveMigrationLabels,
+} from "../labelSelector";
 import { expect } from "expect";
 
 describe("buildLabelSelector", () => {
@@ -239,5 +245,166 @@ describe("buildLabelSelectorFromLabels", () => {
       "((konveyor.io/source=javaee||konveyor.io/source=websphere)&&" +
         "(konveyor.io/target=cloud-readiness||konveyor.io/target=openliberty))",
     );
+  });
+});
+
+// The prompts tell the model which way it is migrating, so the profile's
+// selector has to give back its sources and targets separately. Both producers
+// above feed this: buildLabelSelector for local profiles (spaced),
+// buildLabelSelectorFromLabels for hub-synced ones (space-free).
+describe("parseMigrationLabels", () => {
+  it("should recover sources and targets", () => {
+    expect(
+      parseMigrationLabels(
+        "(konveyor.io/target=eap82 || konveyor.io/target=openjdk21+) && (konveyor.io/source=eap7) || (discovery)",
+      ),
+    ).toEqual({ sources: ["eap7"], targets: ["eap82", "openjdk21+"] });
+  });
+
+  it("should parse the space-free selectors produced by buildLabelSelectorFromLabels", () => {
+    expect(
+      parseMigrationLabels(
+        "((konveyor.io/source=weblogic||konveyor.io/source=websphere)&&" +
+          "(konveyor.io/target=cloud-readiness||konveyor.io/target=eap8))",
+      ),
+    ).toEqual({ sources: ["weblogic", "websphere"], targets: ["cloud-readiness", "eap8"] });
+  });
+
+  it("should keep a targets-only profile's labels as targets", () => {
+    expect(
+      parseMigrationLabels(
+        "(konveyor.io/target=spring-boot || konveyor.io/target=quarkus) || (discovery)",
+      ),
+    ).toEqual({ sources: [], targets: ["spring-boot", "quarkus"] });
+  });
+
+  it("should keep a sources-only profile's labels as sources", () => {
+    expect(parseMigrationLabels("(konveyor.io/source=java-ee) || (discovery)")).toEqual({
+      sources: ["java-ee"],
+      targets: [],
+    });
+  });
+
+  it("should not leak excluded labels", () => {
+    // bare negation, as notjoin() emits for a single excluded label
+    expect(parseMigrationLabels("(konveyor.io/source=java-ee&&!konveyor.io/target=eap7)")).toEqual({
+      sources: ["java-ee"],
+      targets: [],
+    });
+    // negated group, as notjoin() emits for several excluded labels
+    expect(
+      parseMigrationLabels(
+        "(konveyor.io/source=java-ee&&!(konveyor.io/target=eap6||konveyor.io/target=eap7))",
+      ),
+    ).toEqual({ sources: ["java-ee"], targets: [] });
+  });
+
+  it("should give nothing when the selector has no source or target labels", () => {
+    const none = { sources: [], targets: [] };
+    expect(parseMigrationLabels("(discovery)")).toEqual(none);
+    expect(parseMigrationLabels("konveyor.io/other=value")).toEqual(none);
+    expect(parseMigrationLabels(undefined)).toEqual(none);
+    expect(parseMigrationLabels("")).toEqual(none);
+  });
+
+  it("should de-duplicate repeated labels", () => {
+    expect(
+      parseMigrationLabels(
+        "(konveyor.io/target=quarkus || konveyor.io/target=quarkus) && (konveyor.io/source=java-ee)",
+      ),
+    ).toEqual({ sources: ["java-ee"], targets: ["quarkus"] });
+  });
+
+  it("should invert buildLabelSelector", () => {
+    expect(parseMigrationLabels(buildLabelSelector(["eap7"], ["eap8", "quarkus"]))).toEqual({
+      sources: ["eap7"],
+      targets: ["eap8", "quarkus"],
+    });
+    expect(parseMigrationLabels(buildLabelSelector([], ["quarkus"]))).toEqual({
+      sources: [],
+      targets: ["quarkus"],
+    });
+  });
+});
+
+describe("formatMigrationDirection", () => {
+  it("should say from the sources to the targets", () => {
+    expect(formatMigrationDirection({ sources: ["eap7"], targets: ["eap8", "quarkus"] })).toBe(
+      "from eap7 to eap8, quarkus",
+    );
+  });
+
+  // The regression this guards: a targets-only profile once rendered as
+  // "migrating code from quarkus", which tells the model the opposite.
+  it("should never put a target after 'from'", () => {
+    expect(formatMigrationDirection({ sources: [], targets: ["quarkus"] })).toBe("to quarkus");
+  });
+
+  it("should say only where a sources-only profile migrates from", () => {
+    expect(formatMigrationDirection({ sources: ["java-ee"], targets: [] })).toBe("from java-ee");
+  });
+
+  it("should be empty without labels", () => {
+    expect(formatMigrationDirection({ sources: [], targets: [] })).toBe("");
+  });
+});
+
+// The Get Solution prompt used to say "migrating code from <profile name>"
+// because nothing connected the profile's labelSelector to the prompt. These
+// tests pin the resolution chain: the incident's profile name, then the active
+// profile. The name itself is never used as a direction.
+describe("resolveMigrationLabels", () => {
+  const profiles = [
+    {
+      id: "p1",
+      name: "New Profile",
+      customRules: [],
+      useDefaultRules: true,
+      labelSelector: "(konveyor.io/source=eap7) || (discovery)",
+    },
+    {
+      id: "p2",
+      name: "EAP 8",
+      customRules: [],
+      useDefaultRules: true,
+      labelSelector: "(konveyor.io/target=eap8+) || (discovery)",
+    },
+  ];
+  const none = { sources: [], targets: [] };
+
+  it("should resolve the profile that produced the incidents by name", () => {
+    expect(resolveMigrationLabels("EAP 8", profiles, "p1")).toEqual({
+      sources: [],
+      targets: ["eap8+"],
+    });
+  });
+
+  it("should fall back to the active profile when the name matches nothing", () => {
+    expect(resolveMigrationLabels("renamed or deleted", profiles, "p1")).toEqual({
+      sources: ["eap7"],
+      targets: [],
+    });
+  });
+
+  it("should fall back to the active profile when the incident carries no profile name", () => {
+    expect(resolveMigrationLabels(undefined, profiles, "p2")).toEqual({
+      sources: [],
+      targets: ["eap8+"],
+    });
+  });
+
+  it("should never turn the profile name into a direction", () => {
+    expect(resolveMigrationLabels("JavaEE to Quarkus", [], null)).toEqual(none);
+    expect(resolveMigrationLabels("JavaEE to Quarkus", undefined, undefined)).toEqual(none);
+    const discovery = [
+      {
+        id: "p3",
+        name: "Everything",
+        customRules: [],
+        useDefaultRules: true,
+        labelSelector: "(discovery)",
+      },
+    ];
+    expect(resolveMigrationLabels("Everything", discovery, "p3")).toEqual(none);
   });
 });

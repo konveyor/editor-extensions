@@ -31,7 +31,10 @@ import { AgentName, DiagnosticsOrchestratorState } from "../schemas/diagnosticsI
 
 export interface KaiInteractiveWorkflowInput extends KaiWorkflowInput {
   programmingLanguage: string;
-  migrationHint: string;
+  // The profile's migration labels. Templates phrase the direction from
+  // these, so a targets-only profile reads "to <targets>", never "from".
+  migrationSources: string[];
+  migrationTargets: string[];
   enableAgentMode: boolean;
 }
 
@@ -255,7 +258,8 @@ export class KaiInteractiveWorkflow
     const graphInput: typeof AnalysisIssueFixOrchestratorState.State = {
       inputIncidentsByUris: incidentsByUris,
       currentIdx: 0,
-      migrationHint: input.migrationHint,
+      migrationSources: input.migrationSources,
+      migrationTargets: input.migrationTargets,
       programmingLanguage: input.programmingLanguage,
       enableAdditionalInformation: input.enableAgentMode ?? false,
       cacheSubDir,
@@ -335,7 +339,8 @@ export class KaiInteractiveWorkflow
         (input.enableAgentMode ?? false) && shouldAddressAdditionalInfo
           ? additionalInformation
           : undefined,
-      migrationHint: input.migrationHint,
+      migrationSources: input.migrationSources,
+      migrationTargets: input.migrationTargets,
       programmingLanguage: input.programmingLanguage,
       plannerInputAgents: ["generalFix", "javaDependency"],
       plannerInputBackground: analysisFixOutputState.summarizedHistory,

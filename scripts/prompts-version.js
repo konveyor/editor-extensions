@@ -58,6 +58,7 @@ function allEntries(manifest) {
 const KNOWN_HELPERS = new Set([
   "lower",
   "eq",
+  "join",
   "or",
   "if",
   "unless",
@@ -193,7 +194,7 @@ function check() {
 
     // Static partial references must resolve to a declared partial. (precompile
     // only checks syntax — a typo'd `{{> name}}` would otherwise pass.)
-    for (const [, name] of src.matchAll(/{{~?>\s*([\w-]+)\s*~?}}/g)) {
+    for (const [, name] of src.matchAll(/{{~?>\s*([\w-]+)[^}]*}}/g)) {
       if (!partialIds.has(name)) {
         problems.push(`Unknown partial "${name}" referenced in ${entry.id} (${entry.path}).`);
       }

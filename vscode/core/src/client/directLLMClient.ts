@@ -125,7 +125,8 @@ export class DirectLLMClient extends EventEmitter implements AgentBackendClient 
 
     this.logger.info("DirectLLMClient: running KaiInteractiveWorkflow", {
       incidentCount: this.workflowInput.incidents?.length ?? 0,
-      migrationHint: this.workflowInput.migrationHint,
+      migrationSources: this.workflowInput.migrationSources,
+      migrationTargets: this.workflowInput.migrationTargets,
     });
 
     let active = true;
