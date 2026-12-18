@@ -1,4 +1,4 @@
-name: Prompt Template Validation (ISO 42001 A.5.2)
+name: Prompt Template Validation (ISO 42001 A.6.1.3)
 
 # Governance gate for the version-controlled prompt template set under prompts/.
 # Triggered whenever a governed prompt asset, the manifest, the validation script,
