@@ -100,6 +100,11 @@ class VsCodeExtension {
       serverState: "initial",
       solutionScope: undefined,
       workspaceRoot: paths.workspaceRepo.toString(true),
+      workspaceRoots: (vscode.workspace.workspaceFolders ?? []).map((folder) => ({
+        // Escaped, because the webview decodes it: a literal "%20" in a folder name must survive.
+        uri: folder.uri.toString(),
+        name: folder.name,
+      })),
       chatMessages: [],
       solutionState: "none",
       solutionServerEnabled: false,
