@@ -2,6 +2,7 @@
   "coolstore": {
     "repoUrl": "https://github.com/konveyor-ecosystem/coolstore",
     "repoName": "coolstore",
+    "profileName": "coolstore-e2e-profile",
     "branch": "main",
     "language": "java",
     "sources": [],

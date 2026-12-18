@@ -2,7 +2,7 @@ import * as fs from "fs/promises";
 import * as path from "path";
 import { fileURLToPath } from "url";
 import type { KaiInteractiveWorkflowInput } from "@editor-extensions/agentic";
-import type { EnhancedIncident } from "@editor-extensions/shared";
+import { formatMigrationDirection, type EnhancedIncident } from "@editor-extensions/shared";
 
 /**
  * Builds a self-contained migration prompt for goose from the same
@@ -13,7 +13,11 @@ export async function buildMigrationPrompt(
   workspaceDir: string,
   fileContentCache?: ReadonlyMap<string, string>,
 ): Promise<string> {
-  const { incidents = [], migrationHint, programmingLanguage } = input;
+  const { incidents = [], migrationSources, migrationTargets, programmingLanguage } = input;
+  const direction = formatMigrationDirection({
+    sources: migrationSources,
+    targets: migrationTargets,
+  });
 
   const byUri = groupByUri(incidents);
   const fileBlocks = await Promise.all(
@@ -38,7 +42,7 @@ export async function buildMigrationPrompt(
   return [
     `You are a migration assistant. Apply the following migration to the codebase.`,
     ``,
-    `**Migration**: ${migrationHint}`,
+    ...(direction ? [`**Migration**: ${direction}`] : []),
     `**Language**: ${programmingLanguage}`,
     ``,
     `## Incidents to fix`,

@@ -13,6 +13,9 @@ const hb = Handlebars.create();
 // the template assets themselves — they intentionally contain NO prompt prose.
 hb.registerHelper("lower", (value: unknown) => String(value ?? "").toLowerCase());
 hb.registerHelper("eq", (a: unknown, b: unknown) => a === b);
+hb.registerHelper("join", (value: unknown) =>
+  Array.isArray(value) ? value.join(", ") : String(value ?? ""),
+);
 hb.registerHelper("or", function (this: unknown, ...args: unknown[]) {
   // Handlebars passes an options object as the final argument.
   return args.slice(0, -1).some(Boolean);
@@ -31,32 +34,47 @@ const compiled = new Map<PromptId, Handlebars.TemplateDelegate>();
 type VarContext<K extends string> = { readonly [P in K]: unknown };
 
 export interface PromptContexts {
-  "agentic.analysis.fix-issue.system": VarContext<"programmingLanguage" | "migrationHint">;
+  "agentic.analysis.fix-issue.system": VarContext<
+    "programmingLanguage" | "migrationSources" | "migrationTargets"
+  >;
   "agentic.analysis.fix-issue.human": VarContext<
     | "programmingLanguage"
-    | "migrationHint"
+    | "migrationSources"
+    | "migrationTargets"
     | "fileName"
     | "inputFileContent"
     | "inputIncidents"
     | "hints"
   >;
   "agentic.analysis.summarize-additional-info.system": VarContext<
-    "programmingLanguage" | "migrationHint"
+    "programmingLanguage" | "migrationSources" | "migrationTargets"
   >;
   "agentic.analysis.summarize-additional-info.human": VarContext<
-    "migrationHint" | "inputAllModifiedFiles" | "inputAllReasoning" | "inputAllAdditionalInfo"
+    | "migrationSources"
+    | "migrationTargets"
+    | "inputAllModifiedFiles"
+    | "inputAllReasoning"
+    | "inputAllAdditionalInfo"
   >;
-  "agentic.analysis.summarize-history.system": VarContext<"programmingLanguage" | "migrationHint">;
-  "agentic.analysis.summarize-history.human": VarContext<"migrationHint" | "inputAllReasoning">;
-  "agentic.diagnostics.plan-fixes.system": VarContext<"programmingLanguage" | "migrationHint">;
+  "agentic.analysis.summarize-history.system": VarContext<
+    "programmingLanguage" | "migrationSources" | "migrationTargets"
+  >;
+  "agentic.analysis.summarize-history.human": VarContext<
+    "migrationSources" | "migrationTargets" | "inputAllReasoning"
+  >;
+  "agentic.diagnostics.plan-fixes.system": VarContext<
+    "programmingLanguage" | "migrationSources" | "migrationTargets"
+  >;
   "agentic.diagnostics.plan-fixes.human": VarContext<
     "agents" | "subAgents" | "plannerInputTasksUri" | "tasks" | "background"
   >;
-  "agentic.diagnostics.fix-general.system": VarContext<"programmingLanguage" | "migrationHint">;
+  "agentic.diagnostics.fix-general.system": VarContext<
+    "programmingLanguage" | "migrationSources" | "migrationTargets"
+  >;
   "agentic.diagnostics.fix-general.human": VarContext<
     "inputInstructionsForGeneralFix" | "inputUrisForGeneralFix"
   >;
-  "agentic.diagnostics.fix-java-deps.system": VarContext<"migrationHint">;
+  "agentic.diagnostics.fix-java-deps.system": VarContext<"migrationSources" | "migrationTargets">;
   "agentic.diagnostics.fix-java-deps.human": VarContext<
     "inputInstructionsForGeneralFix" | "inputUrisForGeneralFix"
   >;

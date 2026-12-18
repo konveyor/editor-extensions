@@ -24,6 +24,7 @@ import depGuidanceJavascript from "../templates/agentic/partials/dependency-guid
 import depGuidancePython from "../templates/agentic/partials/dependency-guidance-python.hbs";
 import depGuidanceGo from "../templates/agentic/partials/dependency-guidance-go.hbs";
 import depGuidanceDefault from "../templates/agentic/partials/dependency-guidance-default.hbs";
+import migrationDirection from "../templates/agentic/partials/migration-direction.hbs";
 
 export const templateSources = {
   "agentic.analysis.fix-issue.system": fixIssueSystem,
@@ -52,4 +53,5 @@ export const partialSources: Record<string, string> = {
   "dependency-guidance-python": depGuidancePython,
   "dependency-guidance-go": depGuidanceGo,
   "dependency-guidance-default": depGuidanceDefault,
+  "migration-direction": migrationDirection,
 };

@@ -7,6 +7,9 @@ import {
   AgentContentBlockType,
   getProgrammingLanguageFromUri,
   ToolMessageValue,
+  resolveMigrationLabels,
+  formatMigrationDirection,
+  type MigrationLabels,
 } from "@editor-extensions/shared";
 import type { ExtensionState } from "../../extensionState";
 import type { AcpClient } from "../../client/acpClient";
@@ -101,6 +104,7 @@ export class AgentOrchestrator {
 
   private async runInner(profileName: string): Promise<void> {
     const agentMode = this.state.data.featureState?.agentMode === true;
+    const migration = this.getMigrationLabels();
 
     // Claim the run before anything awaits, so no new freeform message can
     // start (AGENT_SEND_MESSAGE is refused while isFetchingSolution is set).
@@ -129,6 +133,7 @@ export class AgentOrchestrator {
     this.logger.info("AgentOrchestrator: starting", {
       incidentsCount: this.incidents.length,
       profileName,
+      migration: formatMigrationDirection(migration),
       agentMode,
     });
 
@@ -140,7 +145,7 @@ export class AgentOrchestrator {
     }
 
     if (!client) {
-      client = await this.createDirectLLMClient();
+      client = await this.createDirectLLMClient(migration);
       disposeClient = true;
     }
 
@@ -150,7 +155,18 @@ export class AgentOrchestrator {
     }
 
     this.client = client;
-    await this.runClientPath(client, profileName, disposeClient);
+    await this.runClientPath(client, migration, disposeClient);
+  }
+
+  /**
+   * The migration the incidents' profile asks for, as its source and target labels.
+   */
+  private getMigrationLabels(): MigrationLabels {
+    return resolveMigrationLabels(
+      this.incidents[0]?.activeProfileName,
+      this.state.data.profiles,
+      this.state.data.activeProfileId,
+    );
   }
 
   private getAcpClient(): AcpClient | undefined {
@@ -164,7 +180,9 @@ export class AgentOrchestrator {
     return agentClient;
   }
 
-  private async createDirectLLMClient(): Promise<DirectLLMClient | undefined> {
+  private async createDirectLLMClient(
+    migration: MigrationLabels,
+  ): Promise<DirectLLMClient | undefined> {
     try {
       const [
         { parseModelConfig, getModelProviderFromConfig },
@@ -212,7 +230,6 @@ export class AgentOrchestrator {
         ),
       });
 
-      const profileName = this.incidents[0]?.activeProfileName ?? "";
       const programmingLanguage =
         this.incidents.length > 0 ? getProgrammingLanguageFromUri(this.incidents[0].uri) : "Java";
 
@@ -220,7 +237,8 @@ export class AgentOrchestrator {
         workflow,
         workflowInput: {
           incidents: this.incidents,
-          migrationHint: profileName,
+          migrationSources: migration.sources,
+          migrationTargets: migration.targets,
           programmingLanguage,
           enableAgentMode: false,
         },
@@ -253,7 +271,7 @@ export class AgentOrchestrator {
    */
   private async runClientPath(
     client: AgentBackendClient,
-    profileName: string,
+    migration: MigrationLabels,
     disposeClient: boolean,
   ): Promise<void> {
     const fileTracker = this.state.featureClients.get("agentFileTracker") as
@@ -378,7 +396,8 @@ export class AgentOrchestrator {
       const prompt = await buildMigrationPrompt(
         {
           incidents: this.incidents,
-          migrationHint: profileName,
+          migrationSources: migration.sources,
+          migrationTargets: migration.targets,
           programmingLanguage,
           enableAgentMode: true,
         },
