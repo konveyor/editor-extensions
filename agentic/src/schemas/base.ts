@@ -2,7 +2,8 @@ import { Annotation } from "@langchain/langgraph";
 
 // common state composed in input states of all nodes
 export const BaseInputMetaState = Annotation.Root({
-  migrationHint: Annotation<string>,
+  migrationSources: Annotation<string[]>,
+  migrationTargets: Annotation<string[]>,
   programmingLanguage: Annotation<string>,
   // this is the subdirectory in the cache dir where the cache files are stored for a given run
   cacheSubDir: Annotation<string>,

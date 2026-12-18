@@ -82,7 +82,8 @@ describe("KaiInteractiveWorkflow.run (issue #1418)", () => {
       incidents,
       enableAgentMode: true,
       programmingLanguage: "java",
-      migrationHint: "JavaEE to Quarkus",
+      migrationSources: ["java-ee"],
+      migrationTargets: ["quarkus"],
     });
     expect(result).toBeDefined();
   }, 20_000);

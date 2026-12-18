@@ -12,13 +12,14 @@ import { renderPrompt } from "../src/registry.js";
  *
  * A score below threshold fails CI, flagging that a wording change dropped
  * something the model depends on (output contract, the code under migration,
- * an incident, language-specific dependency guidance, or the migration target).
+ * an incident, language-specific dependency guidance, or the migration direction).
  */
 
 interface BaselineCase {
   name: string;
   programmingLanguage: string;
-  migrationHint: string;
+  migrationSources: string[];
+  migrationTargets: string[];
   fileName: string;
   fileContent: string;
   incidents: string[];
@@ -30,9 +31,22 @@ interface BaselineCase {
 
 const BASELINE: BaselineCase[] = [
   {
+    // The default coolstore profile: targets only, no source labels.
+    name: "targets-only profile -> Quarkus",
+    programmingLanguage: "Java",
+    migrationSources: [],
+    migrationTargets: ["cloud-readiness", "jakarta-ee", "quarkus"],
+    fileName: "OrderService.java",
+    fileContent: "import javax.ejb.Stateless;\n@Stateless public class OrderService {}",
+    incidents: ["Stateless EJBs are not supported in Quarkus"],
+    dependencyAnchor: "pom.xml",
+    mockModelResponse: "## Reasoning\nUse a CDI bean.\n## Updated File\n// updated\n",
+  },
+  {
     name: "JavaEE servlet -> Quarkus",
     programmingLanguage: "Java",
-    migrationHint: "JavaEE to Quarkus",
+    migrationSources: ["java-ee"],
+    migrationTargets: ["quarkus"],
     fileName: "GreetingServlet.java",
     fileContent: "import javax.servlet.http.HttpServlet;\npublic class GreetingServlet {}",
     incidents: ["Replace javax.servlet with jakarta.servlet", "Use JAX-RS instead of HttpServlet"],
@@ -42,7 +56,8 @@ const BASELINE: BaselineCase[] = [
   {
     name: "Spring XML -> annotations (Python sample)",
     programmingLanguage: "Python",
-    migrationHint: "Python 2 to Python 3",
+    migrationSources: ["python2"],
+    migrationTargets: ["python3"],
     fileName: "app.py",
     fileContent: "print 'hello'",
     incidents: ["print statement is not valid in Python 3"],
@@ -52,7 +67,8 @@ const BASELINE: BaselineCase[] = [
   {
     name: "Node CommonJS -> ESM",
     programmingLanguage: "TypeScript",
-    migrationHint: "CommonJS to ESM",
+    migrationSources: ["commonjs"],
+    migrationTargets: ["esm"],
     fileName: "index.ts",
     fileContent: "const x = require('x');",
     incidents: ["Replace require with import"],
@@ -71,9 +87,26 @@ function scoreFixIssuePrompt(
   c: BaselineCase,
 ): { score: number; missing: string[] } {
   const checks: Array<[string, boolean]> = [
-    ["migration target", rendered.includes(c.migrationHint)],
-    ["file content", rendered.includes(c.fileContent)],
-    ["dependency guidance", rendered.includes(c.dependencyAnchor)],
+    // Each label on its own side: "to quarkus", never "from quarkus".
+    ...(c.migrationTargets.length > 0
+      ? [
+          [
+            `migrating to ${c.migrationTargets.join(", ")}`,
+            rendered.includes(`to ${c.migrationTargets.join(", ")}`),
+          ] as [string, boolean],
+        ]
+      : []),
+    ...(c.migrationSources.length > 0
+      ? [
+          [
+            `migrating from ${c.migrationSources.join(", ")}`,
+            rendered.includes(`from ${c.migrationSources.join(", ")}`),
+          ] as [string, boolean],
+        ]
+      : []),
+    ...c.migrationTargets.map(
+      (t) => [`never from ${t}`, !rendered.includes(`from ${t}`)] as [string, boolean],
+    ),
     ...OUTPUT_CONTRACT_ANCHORS.map(
       (a) => [`output anchor ${a}`, rendered.includes(a)] as [string, boolean],
     ),
@@ -89,7 +122,8 @@ describe("prompt semantic regression (mock model, baseline dataset)", () => {
     (_name, c) => {
       const rendered = renderPrompt("agentic.analysis.fix-issue.human", {
         programmingLanguage: c.programmingLanguage,
-        migrationHint: c.migrationHint,
+        migrationSources: c.migrationSources,
+        migrationTargets: c.migrationTargets,
         fileName: c.fileName,
         inputFileContent: c.fileContent,
         inputIncidents: c.incidents.map((message) => ({ message })),

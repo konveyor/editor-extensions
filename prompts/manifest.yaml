@@ -9,62 +9,69 @@ templates:
     governed: true
     variables:
       - programmingLanguage
-      - migrationHint
-    checksum: sha256:e3695acda4ef466be8ff9db59fdfb517b9850a71e4b0e7530b77dcbd86435237
+      - migrationSources
+      - migrationTargets
+    checksum: sha256:11167e5ad09d35ef7b5d36fef5926b78d91ca81ff4cd4d52da0875a51998b9f4
   - id: agentic.analysis.fix-issue.human
     path: templates/agentic/analysis/fix-issue.human.hbs
     surface: agentic
     governed: true
     variables:
       - programmingLanguage
-      - migrationHint
+      - migrationSources
+      - migrationTargets
       - fileName
       - inputFileContent
       - inputIncidents
       - hints
-    checksum: sha256:06c3f8a255dab94d80d6be26df83d617e0163a6a1d18af4bbc2bbc2c56765b7d
+    checksum: sha256:fb31aa31a161d294a171109c426799d354955ce0d8143d987f5bf7addd526cac
   - id: agentic.analysis.summarize-additional-info.system
     path: templates/agentic/analysis/summarize-additional-info.system.hbs
     surface: agentic
     governed: true
     variables:
       - programmingLanguage
-      - migrationHint
-    checksum: sha256:a8e27c18d87f7c41d8f7bcdf50608b077e24e6cca578d09f91fe2e2b8478cfdd
+      - migrationSources
+      - migrationTargets
+    checksum: sha256:e8803e8df61f1ddafa62661e68a8716972861e4c53b359b1a43fc8fbd6c63148
   - id: agentic.analysis.summarize-additional-info.human
     path: templates/agentic/analysis/summarize-additional-info.human.hbs
     surface: agentic
     governed: true
     variables:
-      - migrationHint
+      - migrationSources
+      - migrationTargets
       - inputAllModifiedFiles
       - inputAllReasoning
       - inputAllAdditionalInfo
-    checksum: sha256:1043044b564e6f7892ca34b29461e4d5e13c520f80332d57090061a5f947ef95
+    checksum: sha256:b45a5a5e0d4b112e3dfd5037dbec9701b5b7e020406920248bba9b59cdc3e450
   - id: agentic.analysis.summarize-history.system
     path: templates/agentic/analysis/summarize-history.system.hbs
     surface: agentic
     governed: true
     variables:
       - programmingLanguage
-      - migrationHint
-    checksum: sha256:8aebd3d0239c53dae1abfd1e3b8544607fb599954d086c419b9e0c7730d95d17
+      - migrationSources
+      - migrationTargets
+    checksum: sha256:657109102ba2ecfcadaa641d5fdca68eb8b731efdce3060c9b68ceb698a2a7f4
   - id: agentic.analysis.summarize-history.human
     path: templates/agentic/analysis/summarize-history.human.hbs
     surface: agentic
     governed: true
     variables:
-      - migrationHint
+      - migrationSources
+      - migrationTargets
       - inputAllReasoning
-    checksum: sha256:0aeb4c6017b768458f086f807672bfb656c6a3dd105ea097bb620acbed7c065f
+    checksum: sha256:81749f584a1342bf08f80850aa2b74f18ba20b1e5d66f33b937f46bd23b22973
   - id: agentic.diagnostics.plan-fixes.system
     path: templates/agentic/diagnostics/plan-fixes.system.hbs
     surface: agentic
     governed: true
     variables:
       - programmingLanguage
-      - migrationHint
-    checksum: sha256:8ebc3489fc3b3ebfa03e808d7d01f65fe26162f56548e82a4b54573be8d90697
+      - migrationSources
+      - migrationTargets
+    checksum: sha256:06144ef6e18e230d3667e284ad362e8390ec0cad4337a47674f33f612de3be6f
   - id: agentic.diagnostics.plan-fixes.human
     path: templates/agentic/diagnostics/plan-fixes.human.hbs
     surface: agentic
@@ -82,8 +89,9 @@ templates:
     governed: true
     variables:
       - programmingLanguage
-      - migrationHint
-    checksum: sha256:c2b1a7cab760b06d28740c4d3d949e54ee4448f1c8a5e8ecb6f957ae5fbaf111
+      - migrationSources
+      - migrationTargets
+    checksum: sha256:55b241b3bcc1fc5d450be53145b720b12b99f6f5643196916f31c1d4073f0166
   - id: agentic.diagnostics.fix-general.human
     path: templates/agentic/diagnostics/fix-general.human.hbs
     surface: agentic
@@ -97,8 +105,9 @@ templates:
     surface: agentic
     governed: true
     variables:
-      - migrationHint
-    checksum: sha256:14979e7c45272551d1264ad05a032e13ddd1886e55e99cd67c1fe808a4b0da6b
+      - migrationSources
+      - migrationTargets
+    checksum: sha256:b14a258e7c0f649694cbea71ff97f01834f6abc6ea5d309ec9e899e3e4551733
   - id: agentic.diagnostics.fix-java-deps.human
     path: templates/agentic/diagnostics/fix-java-deps.human.hbs
     surface: agentic
@@ -155,3 +164,9 @@ partials:
   - id: dependency-guidance-default
     path: templates/agentic/partials/dependency-guidance-default.hbs
     checksum: sha256:bf4cdae417795f5ffa363b6273a186dd395a4f246c4a1b532387e38e36fe70ff
+  - id: migration-direction
+    path: templates/agentic/partials/migration-direction.hbs
+    variables:
+      - sources
+      - targets
+    checksum: sha256:3060f3a13095e38a3d43b4adef630e4778d3fd5c748b7a147eb94013011ddf73

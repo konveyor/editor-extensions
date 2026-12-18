@@ -277,7 +277,8 @@ export class DiagnosticsIssueFix extends BaseNode {
     const sys_message = new SystemMessage(
       renderPrompt("agentic.diagnostics.plan-fixes.system", {
         programmingLanguage: state.programmingLanguage,
-        migrationHint: state.migrationHint,
+        migrationSources: state.migrationSources,
+        migrationTargets: state.migrationTargets,
       }),
     );
 
@@ -325,7 +326,8 @@ export class DiagnosticsIssueFix extends BaseNode {
     const sys_message = new SystemMessage(
       renderPrompt("agentic.diagnostics.fix-general.system", {
         programmingLanguage: state.programmingLanguage,
-        migrationHint: state.migrationHint,
+        migrationSources: state.migrationSources,
+        migrationTargets: state.migrationTargets,
       }),
     );
 
@@ -379,7 +381,8 @@ export class DiagnosticsIssueFix extends BaseNode {
   ): Promise<typeof GeneralIssueFixOutputState.State> {
     const sys_message = new SystemMessage(
       renderPrompt("agentic.diagnostics.fix-java-deps.system", {
-        migrationHint: state.migrationHint,
+        migrationSources: state.migrationSources,
+        migrationTargets: state.migrationTargets,
       }),
     );
 

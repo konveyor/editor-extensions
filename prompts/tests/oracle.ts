@@ -64,28 +64,48 @@ As you make changes that impact go.mod or imports, be sure you explain what need
 As you make changes that impact dependencies or imports, be sure you explain what needs to be updated.`;
 }
 
+// The profile's migration labels. Written out independently of the
+// migration-direction partial so the parity suite checks the partial against a
+// second implementation: " from <sources> to <targets>", " to <targets>",
+// " from <sources>", or "" when there are no labels.
+export interface Migration {
+  migrationSources: string[];
+  migrationTargets: string[];
+}
+
+export function direction(m: Migration): string {
+  let out = "";
+  if (m.migrationSources.length > 0) {
+    out += ` from ${m.migrationSources.join(", ")}`;
+  }
+  if (m.migrationTargets.length > 0) {
+    out += ` to ${m.migrationTargets.join(", ")}`;
+  }
+  return out;
+}
+
 // ---------------------------------------------------------------------------
 // analysisIssueFix.ts — fixAnalysisIssue (lines 266-313)
 // ---------------------------------------------------------------------------
-export function fixAnalysisIssueSystem(programmingLanguage: string, migrationHint: string): string {
-  return `You are an experienced ${programmingLanguage.toLowerCase()} developer, who specializes in migrating code from ${migrationHint}`;
+export function fixAnalysisIssueSystem(programmingLanguage: string, m: Migration): string {
+  return `You are an experienced ${programmingLanguage.toLowerCase()} developer, who specializes in migrating code${direction(m)}`;
 }
 
 export function fixAnalysisIssueHuman(args: {
   programmingLanguage: string;
-  migrationHint: string;
+  migrationSources: string[];
+  migrationTargets: string[];
   fileName: string;
   inputFileContent: string;
   inputIncidents: Incident[];
   hints: Hint[];
 }): string {
-  const { programmingLanguage, migrationHint, fileName, inputFileContent, inputIncidents, hints } =
-    args;
+  const { programmingLanguage, fileName, inputFileContent, inputIncidents, hints } = args;
   const dependencyGuidance = getDependencyGuidance(programmingLanguage);
-  return `I will give you a file for which I want to take one step towards migrating ${migrationHint}.
+  return `I will give you a file for which I want to take one step towards migrating it${direction(args)}.
 I will provide you with static source code analysis information highlighting an issue which needs to be addressed.
 Fix all the issues described. Other problems will be solved in subsequent steps so it is unnecessary to handle them now.
-Before attempting to migrate the code from ${migrationHint}, reason through what changes are required and why.
+Before attempting to migrate the code${direction(args)}, reason through what changes are required and why.
 
 ${dependencyGuidance}
 After you have shared your step by step thinking, provide a full output of the updated file.
@@ -127,21 +147,19 @@ If you have any additional details or steps that need to be performed, put it he
 // ---------------------------------------------------------------------------
 // analysisIssueFix.ts — summarizeAdditionalInformation (lines 366-407)
 // ---------------------------------------------------------------------------
-export function summarizeAdditionalInfoSystem(
-  programmingLanguage: string,
-  migrationHint: string,
-): string {
-  return `You are an experienced ${programmingLanguage} programmer, specializing in migrating source code to ${migrationHint}. Your job is to read migration notes and output only the additional changes that are still needed elsewhere in the project.`;
+export function summarizeAdditionalInfoSystem(programmingLanguage: string, m: Migration): string {
+  return `You are an experienced ${programmingLanguage} programmer, specializing in migrating source code${direction(m)}. Your job is to read migration notes and output only the additional changes that are still needed elsewhere in the project.`;
 }
 
 export function summarizeAdditionalInfoHuman(args: {
-  migrationHint: string;
+  migrationSources: string[];
+  migrationTargets: string[];
   inputAllModifiedFiles?: string[];
   inputAllReasoning?: string;
   inputAllAdditionalInfo: string;
 }): string {
-  const { migrationHint, inputAllModifiedFiles, inputAllReasoning, inputAllAdditionalInfo } = args;
-  return `During the migration to ${migrationHint}, we captured notes that include:
+  const { inputAllModifiedFiles, inputAllReasoning, inputAllAdditionalInfo } = args;
+  return `During the migration${direction(args)}, we captured notes that include:
 - A list of files we modified
 - Reasoning behind changes made to existing files
 - Additional information that may contain even more changes needed
@@ -179,16 +197,17 @@ ${inputAllAdditionalInfo}
 // ---------------------------------------------------------------------------
 // analysisIssueFix.ts — summarizeHistory (lines 439-451)
 // ---------------------------------------------------------------------------
-export function summarizeHistorySystem(programmingLanguage: string, migrationHint: string): string {
-  return `You are an experienced ${programmingLanguage} programmer, specializing in migrating source code to ${migrationHint}.`;
+export function summarizeHistorySystem(programmingLanguage: string, m: Migration): string {
+  return `You are an experienced ${programmingLanguage} programmer, specializing in migrating source code${direction(m)}.`;
 }
 
 export function summarizeHistoryHuman(args: {
-  migrationHint: string;
+  migrationSources: string[];
+  migrationTargets: string[];
   inputAllReasoning: string;
 }): string {
-  const { migrationHint, inputAllReasoning } = args;
-  return `During the migration to ${migrationHint}, we captured the following notes detailing changes we made to the source code.\
+  const { inputAllReasoning } = args;
+  return `During the migration${direction(args)}, we captured the following notes detailing changes we made to the source code.\
 These notes may also mention potential future changes.\
 Your task is to carefully analyze these notes and provide a concise summary *solely* of the changes that have already been implemented.\
 **It is essential that your summary includes only the modifications explicitly described as completed and accurately reflects the list of files already changed.\
@@ -202,8 +221,8 @@ ${inputAllReasoning}`;
 // ---------------------------------------------------------------------------
 // diagnosticsIssueFix.ts — planFixes (lines 277-332)
 // ---------------------------------------------------------------------------
-export function planFixesSystem(programmingLanguage: string, migrationHint: string): string {
-  return `You are an experienced architect overlooking migration of a ${programmingLanguage} application from ${migrationHint}. Your expertise lies in efficiently delegating tasks to the most appropriate specialist to ensure optimal problem resolution.`;
+export function planFixesSystem(programmingLanguage: string, m: Migration): string {
+  return `You are an experienced architect overlooking migration of a ${programmingLanguage} application${direction(m)}. Your expertise lies in efficiently delegating tasks to the most appropriate specialist to ensure optimal problem resolution.`;
 }
 
 export function planFixesHuman(args: {
@@ -270,8 +289,8 @@ Instructions for Agent B to solve Issue 3, Issue 4, etc. (mention specific issue
 // ---------------------------------------------------------------------------
 // diagnosticsIssueFix.ts — fixGeneralIssues (lines 365-391)
 // ---------------------------------------------------------------------------
-export function fixGeneralIssuesSystem(programmingLanguage: string, migrationHint: string): string {
-  return `You are an experienced ${programmingLanguage} programmer, specializing in migrating source code from ${migrationHint}.\
+export function fixGeneralIssuesSystem(programmingLanguage: string, m: Migration): string {
+  return `You are an experienced ${programmingLanguage} programmer, specializing in migrating source code${direction(m)}.\
 We updated a source code file to migrate the source code. There may be more changes needed elsewhere in the project.\
 You are given notes detailing additional changes that need to happen.\
 Carefully analyze the changes and understand what files in the project need to be changed.\
@@ -302,8 +321,8 @@ ${
 // ---------------------------------------------------------------------------
 // diagnosticsIssueFix.ts — fixJavaDependencyIssues (lines 429-460)
 // ---------------------------------------------------------------------------
-export function fixJavaDependencyIssuesSystem(migrationHint: string): string {
-  return `You are an expert Java developer specializing in dependency management and migrating source code from / to ${migrationHint}.`;
+export function fixJavaDependencyIssuesSystem(m: Migration): string {
+  return `You are an expert Java developer specializing in dependency management and migrating source code${direction(m)}.`;
 }
 
 export function fixJavaDependencyIssuesHuman(args: {
