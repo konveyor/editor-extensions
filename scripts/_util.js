@@ -150,6 +150,9 @@ export function parseCli(
     rulesetOrg: values["ruleset-org"],
     rulesetRepo: values["ruleset-repo"],
     releaseTag: values["release-tag"],
+    // Rulesets can move without republishing every binary; fall back to the
+    // shared release tag when no ruleset tag is given.
+    rulesetReleaseTag: values["ruleset-release-tag"] ?? values["release-tag"],
   };
 
   // C# provider specific config

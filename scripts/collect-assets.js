@@ -17,7 +17,11 @@ const cli = parseCli(
     workflow: "build-and-push-binaries.yml",
     rulesetOrg: "konveyor",
     rulesetRepo: "rulesets",
-    releaseTag: "v0.11.0-beta.1",
+    // Analyzer, providers and kai.
+    releaseTag: "v0.11.1",
+    // Rulesets are pinned separately so they can track the release line
+    // without waiting on every binary to be republished.
+    rulesetReleaseTag: "v0.11.1",
     // C# provider specific defaults
     csharpBranch: "main",
   },
@@ -158,7 +162,7 @@ const actions = [
       targetDirectory: join(DOWNLOAD_DIR, "rulesets"),
       org: cli.rulesetOrg,
       repo: cli.rulesetRepo,
-      releaseTag: cli.releaseTag,
+      releaseTag: cli.rulesetReleaseTag,
       bearerToken,
       globs: ["**/*.yaml", "**/*.yml", "!**/tests/**"],
     };
