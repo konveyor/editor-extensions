@@ -47,6 +47,8 @@ import { runHealthCheck, formatHealthCheckReport } from "./healthCheck";
 import { getHealthCheckRegistry } from "./extension";
 import type { CheckStatus } from "./healthCheck/types";
 import { getRepositoryInfo } from "./utilities/git";
+import type { HubApplication, SyncResult } from "./clients/ProfileSyncClient";
+import { rememberedApplication } from "./clusterAgent/applicationAssociation";
 import { getHubProfilesDir } from "./utilities/profiles/inTreeProfiles";
 
 const isWindows = process.platform === "win32";
@@ -159,6 +161,18 @@ const commandsMap: (
     // The Migration Chat is the solution surface: the agent orchestrator opens it
     // when a fix starts, and this is the single manual entry point (sidebar view
     // title and command palette).
+    [`${EXTENSION_NAME}.startClusterRun`]: async () => {
+      const { startClusterRun } = await import("./clusterAgent/clusterRun");
+      await startClusterRun(state, logger);
+    },
+    [`${EXTENSION_NAME}.checkoutClusterRun`]: async (runName?: string) => {
+      const { checkoutClusterRun } = await import("./clusterAgent/checkoutRun");
+      await checkoutClusterRun(state, logger, typeof runName === "string" ? runName : undefined);
+    },
+    [`${EXTENSION_NAME}.reviewClusterRun`]: async (runName?: string) => {
+      const { reviewClusterRun } = await import("./clusterAgent/runReview");
+      await reviewClusterRun(state, logger, typeof runName === "string" ? runName : undefined);
+    },
     [`${EXTENSION_NAME}.openChat`]: async () => {
       try {
         await vscode.commands.executeCommand(`${EXTENSION_NAME}.chatView.focus`);
@@ -771,8 +785,11 @@ const commandsMap: (
       executeExtensionCommand("openHubSettingsPanel");
     },
 
-    [`${EXTENSION_NAME}.syncHubProfiles`]: async (silent: boolean = false) => {
-      logger.info("Syncing profiles from Hub", { silent });
+    [`${EXTENSION_NAME}.syncHubProfiles`]: async (
+      silent: boolean = false,
+      application?: HubApplication,
+    ): Promise<SyncResult | undefined> => {
+      logger.info("Syncing profiles from Hub", { silent, applicationId: application?.id });
 
       const profileSyncClient = state.hubConnectionManager.getProfileSyncClient();
 
@@ -817,8 +834,22 @@ const commandsMap: (
         // separate from user-managed in-tree profiles
         const syncDir = getHubProfilesDir(workspaceRoot);
 
-        logger.info("Syncing profiles", { repoInfo, syncDir });
-        const result = await profileSyncClient.syncProfiles(repoInfo, syncDir);
+        // A cluster run branch checked out by the extension keeps its
+        // application, which matching by the current branch would not find.
+        const knownApplication =
+          application ??
+          (await rememberedApplication(
+            state.extensionContext.workspaceState,
+            profileSyncClient,
+            repoInfo,
+          ));
+
+        logger.info("Syncing profiles", {
+          repoInfo,
+          syncDir,
+          applicationId: knownApplication?.id,
+        });
+        const result = await profileSyncClient.syncProfiles(repoInfo, syncDir, knownApplication);
 
         // Manage ConfigErrors based on result
         state.mutate((draft) => {
@@ -854,6 +885,7 @@ const commandsMap: (
             window.showWarningMessage(`Profile sync failed: ${result.error}`);
           }
         }
+        return result;
       } catch (error) {
         logger.error("Profile sync failed", error);
 
@@ -868,6 +900,12 @@ const commandsMap: (
             );
           }
         }
+        return {
+          success: false,
+          profilesFound: 0,
+          profilesSynced: 0,
+          error: error instanceof Error ? error.message : String(error),
+        };
       } finally {
         // Clear syncing state (only if not silent)
         if (!silent) {
