@@ -98,6 +98,47 @@ export async function discoverHubSyncedProfiles(workspaceRoot: string): Promise<
 }
 
 /**
+ * Profiles found in several workspace folders, each id kept once: the first
+ * folder that has it wins, in workspace folder order. A multi-root workspace
+ * can hold two checkouts of the same repository, with the same profiles.
+ */
+function keepFirstById(profiles: AnalysisProfile[]): AnalysisProfile[] {
+  const seen = new Set<string>();
+  return profiles.filter((profile) => {
+    if (seen.has(profile.id)) {
+      console.warn(
+        `Profile id "${profile.id}" is defined in more than one workspace folder; using the first`,
+      );
+      return false;
+    }
+    seen.add(profile.id);
+    return true;
+  });
+}
+
+/**
+ * In-tree profiles of every workspace folder (.konveyor/profiles/), in folder
+ * order. Before multi-root support only the first folder was read.
+ */
+export async function discoverInTreeProfilesInRoots(
+  workspaceRoots: string[],
+): Promise<AnalysisProfile[]> {
+  const perRoot = await Promise.all(workspaceRoots.map((root) => discoverInTreeProfiles(root)));
+  return keepFirstById(perRoot.flat());
+}
+
+/**
+ * Hub-synced profiles of every workspace folder (.konveyor/hub-profiles/), in
+ * folder order.
+ */
+export async function discoverHubSyncedProfilesInRoots(
+  workspaceRoots: string[],
+): Promise<AnalysisProfile[]> {
+  const perRoot = await Promise.all(workspaceRoots.map((root) => discoverHubSyncedProfiles(root)));
+  return keepFirstById(perRoot.flat());
+}
+
+/**
  * Returns the absolute path to the hub-synced profiles directory.
  */
 export function getHubProfilesDir(workspaceRoot: string): string {

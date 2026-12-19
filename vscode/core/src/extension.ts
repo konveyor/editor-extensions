@@ -956,8 +956,12 @@ class VsCodeExtension {
   }
 
   private setupProfileWatcher(): void {
-    const workspaceRoot = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
-    if (!workspaceRoot) {
+    // Every folder of a multi-root workspace. A folder added later prompts a
+    // restart (onDidChangeWorkspaceFolders), which sets the watchers up again.
+    const workspaceRoots = (vscode.workspace.workspaceFolders ?? []).map(
+      (folder) => folder.uri.fsPath,
+    );
+    if (workspaceRoots.length === 0) {
       return;
     }
 
@@ -999,27 +1003,29 @@ class VsCodeExtension {
       }
     };
 
-    // Watch for changes to .konveyor/profiles directory (user in-tree profiles)
-    const profilesPattern = new vscode.RelativePattern(
-      workspaceRoot,
-      ".konveyor/profiles/**/profile.yaml",
-    );
-    const watcher = vscode.workspace.createFileSystemWatcher(profilesPattern);
-    watcher.onDidCreate(reloadProfiles);
-    watcher.onDidChange(reloadProfiles);
-    watcher.onDidDelete(reloadProfiles);
-    this.context.subscriptions.push(watcher);
+    for (const workspaceRoot of workspaceRoots) {
+      // Watch for changes to .konveyor/profiles directory (user in-tree profiles)
+      const profilesPattern = new vscode.RelativePattern(
+        workspaceRoot,
+        ".konveyor/profiles/**/profile.yaml",
+      );
+      const watcher = vscode.workspace.createFileSystemWatcher(profilesPattern);
+      watcher.onDidCreate(reloadProfiles);
+      watcher.onDidChange(reloadProfiles);
+      watcher.onDidDelete(reloadProfiles);
+      this.context.subscriptions.push(watcher);
 
-    // Watch for changes to .konveyor/hub-profiles directory (hub-synced profiles)
-    const hubProfilesPattern = new vscode.RelativePattern(
-      workspaceRoot,
-      ".konveyor/hub-profiles/**/profile.yaml",
-    );
-    const hubWatcher = vscode.workspace.createFileSystemWatcher(hubProfilesPattern);
-    hubWatcher.onDidCreate(reloadProfiles);
-    hubWatcher.onDidChange(reloadProfiles);
-    hubWatcher.onDidDelete(reloadProfiles);
-    this.context.subscriptions.push(hubWatcher);
+      // Watch for changes to .konveyor/hub-profiles directory (hub-synced profiles)
+      const hubProfilesPattern = new vscode.RelativePattern(
+        workspaceRoot,
+        ".konveyor/hub-profiles/**/profile.yaml",
+      );
+      const hubWatcher = vscode.workspace.createFileSystemWatcher(hubProfilesPattern);
+      hubWatcher.onDidCreate(reloadProfiles);
+      hubWatcher.onDidChange(reloadProfiles);
+      hubWatcher.onDidDelete(reloadProfiles);
+      this.context.subscriptions.push(hubWatcher);
+    }
   }
 
   private checkContinueInstalled(): void {
