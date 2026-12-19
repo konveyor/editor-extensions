@@ -16,7 +16,7 @@ import {
   Position,
 } from "vscode";
 import { cleanRuleSets, loadResultsFromDataFolder, loadRuleSets, loadStaticResults } from "./data";
-import { EnhancedIncident, RuleSet, createConfigError } from "@editor-extensions/shared";
+import { EnhancedIncident, RuleSet } from "@editor-extensions/shared";
 import { renderPrompt } from "@editor-extensions/prompts";
 import {
   updateAnalyzerPath,
@@ -47,6 +47,11 @@ import { runHealthCheck, formatHealthCheckReport } from "./healthCheck";
 import { getHealthCheckRegistry } from "./extension";
 import type { CheckStatus } from "./healthCheck/types";
 import { getRepositoryInfo } from "./utilities/git";
+import {
+  getProfileSyncConfigError,
+  syncWorkspaceProfiles,
+  type ProfileSyncFolder,
+} from "./hub/workspaceProfileSync";
 import { getHubProfilesDir } from "./utilities/profiles/inTreeProfiles";
 
 const isWindows = process.platform === "win32";
@@ -788,11 +793,24 @@ const commandsMap: (
         logger.debug("Skipping profile sync - analysis or solution in progress");
         return;
       }
-      // Get workspace root - convert from URI to file path if needed
+      // Each workspace folder is synced against its own git repository, so every folder of a
+      // multi-root workspace gets the profiles of its own Hub application.
       const workspaceRootUri = state.data.workspaceRoot;
-      const workspaceRoot = workspaceRootUri.startsWith("file://")
-        ? vscode.Uri.parse(workspaceRootUri).fsPath
-        : workspaceRootUri;
+      const folders: ProfileSyncFolder[] =
+        vscode.workspace.workspaceFolders && vscode.workspace.workspaceFolders.length > 0
+          ? vscode.workspace.workspaceFolders.map((folder) => ({
+              uri: folder.uri.toString(),
+              fsPath: folder.uri.fsPath,
+              name: folder.name,
+            }))
+          : [
+              {
+                uri: workspaceRootUri,
+                fsPath: workspaceRootUri.startsWith("file://")
+                  ? vscode.Uri.parse(workspaceRootUri).fsPath
+                  : workspaceRootUri,
+              },
+            ];
 
       // Update state to show syncing (only if not silent)
       if (!silent) {
@@ -802,71 +820,76 @@ const commandsMap: (
       }
 
       try {
-        // Get repository information (pass original URI string, it handles conversion)
-        const repoInfo = await getRepositoryInfo(workspaceRootUri, logger);
+        const sync = await syncWorkspaceProfiles(folders, {
+          getRepositoryInfo: (folderUri) => getRepositoryInfo(folderUri, logger),
+          getHubProfilesDir,
+          syncProfiles: (repoInfo, syncDir) => {
+            logger.info("Syncing profiles", { repoInfo, syncDir });
+            return profileSyncClient.syncProfiles(repoInfo, syncDir);
+          },
+        });
 
-        if (!repoInfo) {
+        if (sync.synced.length === 0 && sync.errors.length === 0) {
           if (!silent) {
             window.showWarningMessage("Workspace is not a git repository");
           }
           return;
         }
 
-        // Determine sync directory (use file system path, not URI)
-        // Hub-synced profiles go to a dedicated directory we own,
-        // separate from user-managed in-tree profiles
-        const syncDir = getHubProfilesDir(workspaceRoot);
-
-        logger.info("Syncing profiles", { repoInfo, syncDir });
-        const result = await profileSyncClient.syncProfiles(repoInfo, syncDir);
-
-        // Manage ConfigErrors based on result
+        // Manage ConfigErrors based on the combined result of all folders. A failed folder is
+        // shown here even during a silent sync, which otherwise only logs it.
+        const configError = getProfileSyncConfigError(sync);
         state.mutate((draft) => {
           // Clear previous profile sync errors
           draft.configErrors = draft.configErrors.filter(
             (e) => e.type !== "no-hub-profiles" && e.type !== "hub-profile-sync-failed",
           );
-
-          if (result.profilesFound === 0) {
-            // Add ConfigError if no profiles were found (either no application or application has no profiles)
-            draft.configErrors.push(createConfigError.noHubProfiles());
-          } else if (result.profilesFound > result.profilesSynced) {
-            // Add ConfigError if some profiles failed to sync
-            const failedCount = result.profilesFound - result.profilesSynced;
-            draft.configErrors.push(
-              createConfigError.hubProfileSyncFailed(failedCount, result.profilesFound),
-            );
+          if (configError) {
+            draft.configErrors.push(configError);
           }
         });
 
-        if (result.success && result.profilesSynced > 0) {
-          // Set synced profile files as read-only to prevent manual edits
-          await setProfileFilesReadOnly(syncDir, logger);
+        // Set synced profile files as read-only to prevent manual edits
+        for (const { syncDir, result } of sync.synced) {
+          if (result.success && result.profilesSynced > 0) {
+            await setProfileFilesReadOnly(syncDir, logger);
+          }
+        }
+        // Note: Profile watchers will automatically reload profiles from each folder's .konveyor/hub-profiles/
 
-          if (!silent) {
+        for (const { folder, message } of sync.errors) {
+          logger.error("Profile sync failed", { folder: folder.fsPath, error: message });
+        }
+
+        if (!silent) {
+          if (sync.profilesSynced > 0) {
             window.showInformationMessage(
-              `Synced ${result.profilesSynced}/${result.profilesFound} profiles from Hub`,
+              `Synced ${sync.profilesSynced}/${sync.profilesFound} profiles from Hub`,
             );
           }
-          // Note: Profile watcher will automatically reload profiles from .konveyor/hub-profiles/
-        } else if (!result.success) {
-          if (!silent) {
-            window.showWarningMessage(`Profile sync failed: ${result.error}`);
+          const thrown = sync.errors.filter((e) => e.thrown);
+          const failed = sync.errors.filter((e) => !e.thrown);
+          if (thrown.some((e) => e.message.includes("Multiple applications"))) {
+            window.showErrorMessage(
+              "Multiple Hub applications found for this repository. Please configure sync manually.",
+            );
+          } else if (thrown.length > 0) {
+            window.showErrorMessage(
+              `Failed to sync profiles: ${thrown.map((e) => e.message).join("; ")}`,
+            );
+          } else if (failed.length > 0) {
+            window.showWarningMessage(
+              `Profile sync failed: ${failed.map((e) => e.message).join("; ")}`,
+            );
           }
         }
       } catch (error) {
         logger.error("Profile sync failed", error);
 
         if (!silent) {
-          if (error instanceof Error && error.message.includes("Multiple applications")) {
-            window.showErrorMessage(
-              "Multiple Hub applications found for this repository. Please configure sync manually.",
-            );
-          } else {
-            window.showErrorMessage(
-              `Failed to sync profiles: ${error instanceof Error ? error.message : String(error)}`,
-            );
-          }
+          window.showErrorMessage(
+            `Failed to sync profiles: ${error instanceof Error ? error.message : String(error)}`,
+          );
         }
       } finally {
         // Clear syncing state (only if not silent)
