@@ -12,6 +12,9 @@ export type RepoData = Record<
     workspacePath?: string;
     sources: string[];
     targets: string[];
+    // Analysis profile the offline tests create; kept out of the prompts so a
+    // regression that uses the name as the migration hint reads as garbage.
+    profileName?: string;
     customRulesFolder?: string;
     issuesCount: number;
     incidentsCount: number;

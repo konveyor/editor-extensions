@@ -15,9 +15,6 @@ import { ProfilePage } from '../pages/profile.page';
 // to create cache for all providers, as the purpose of this test is to only test UX
 const providers = [OPENAI_GPT4O_PROVIDER];
 
-// NOTE: profileName is hardcoded for cache consistency
-const profileName = 'JavaEE to Quarkus';
-
 providers.forEach((config) => {
   test.describe(
     `Coolstore app tests with agent mode enabled - offline (cached) | ${config.provider}/${config.model}`,
@@ -25,6 +22,7 @@ providers.forEach((config) => {
     () => {
       let vscodeApp: VSCode;
       let profilePage: ProfilePage;
+      let profileName: string;
       test.fixme(
         getOSInfo() === 'windows',
         'This test is affected by https://github.com/konveyor/editor-extensions/issues/1425 on Windows'
@@ -33,6 +31,7 @@ providers.forEach((config) => {
         test.setTimeout(1600000);
         const repoName = getRepoName(testInfo);
         const repoInfo = testRepoData[repoName];
+        profileName = repoInfo.profileName;
 
         // prepareOffline=true extracts LLM cache and sets demoMode/cacheDir BEFORE VS Code launches
         // This ensures the extension can use cached healthcheck data during initial activation

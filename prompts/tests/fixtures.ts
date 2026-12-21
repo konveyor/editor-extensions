@@ -1,6 +1,11 @@
 import type { PromptId } from "../src/templates.js";
 import * as oracle from "./oracle.js";
 
+const JAVAEE_TO_QUARKUS: oracle.Migration = {
+  migrationSources: ["java-ee"],
+  migrationTargets: ["quarkus"],
+};
+
 export interface ParityCase {
   id: PromptId;
   name: string;
@@ -40,8 +45,8 @@ export const cases: ParityCase[] = [
   ...LANGS.map((lang) => ({
     id: "agentic.analysis.fix-issue.system" as PromptId,
     name: `fix-issue.system [${lang}]`,
-    context: { programmingLanguage: lang, migrationHint: "JavaEE to Quarkus" },
-    expected: oracle.fixAnalysisIssueSystem(lang, "JavaEE to Quarkus"),
+    context: { programmingLanguage: lang, ...JAVAEE_TO_QUARKUS },
+    expected: oracle.fixAnalysisIssueSystem(lang, JAVAEE_TO_QUARKUS),
   })),
 
   // --- analysis: fix-issue.human (lang x incidents x hints matrix) ---
@@ -55,7 +60,7 @@ export const cases: ParityCase[] = [
       name: `fix-issue.human [${lang}] ${tag}`,
       context: {
         programmingLanguage: lang,
-        migrationHint: "JavaEE to Quarkus",
+        ...JAVAEE_TO_QUARKUS,
         fileName: "Foo.java",
         inputFileContent: "public class Foo {}\n// trailing",
         inputIncidents: incs,
@@ -63,7 +68,7 @@ export const cases: ParityCase[] = [
       },
       expected: oracle.fixAnalysisIssueHuman({
         programmingLanguage: lang,
-        migrationHint: "JavaEE to Quarkus",
+        ...JAVAEE_TO_QUARKUS,
         fileName: "Foo.java",
         inputFileContent: "public class Foo {}\n// trailing",
         inputIncidents: incs,
@@ -76,8 +81,8 @@ export const cases: ParityCase[] = [
   {
     id: "agentic.analysis.summarize-additional-info.system",
     name: "summarize-additional-info.system",
-    context: { programmingLanguage: "Java", migrationHint: "JavaEE to Quarkus" },
-    expected: oracle.summarizeAdditionalInfoSystem("Java", "JavaEE to Quarkus"),
+    context: { programmingLanguage: "Java", ...JAVAEE_TO_QUARKUS },
+    expected: oracle.summarizeAdditionalInfoSystem("Java", JAVAEE_TO_QUARKUS),
   },
   ...[
     { mods: ["A.java", "B.java"], reasoning: "Changed A and B.", tag: "mods+reasoning" },
@@ -88,13 +93,13 @@ export const cases: ParityCase[] = [
     id: "agentic.analysis.summarize-additional-info.human" as PromptId,
     name: `summarize-additional-info.human [${tag}]`,
     context: {
-      migrationHint: "JavaEE to Quarkus",
+      ...JAVAEE_TO_QUARKUS,
       inputAllModifiedFiles: mods,
       inputAllReasoning: reasoning,
       inputAllAdditionalInfo: "Update web.xml elsewhere.",
     },
     expected: oracle.summarizeAdditionalInfoHuman({
-      migrationHint: "JavaEE to Quarkus",
+      ...JAVAEE_TO_QUARKUS,
       inputAllModifiedFiles: mods,
       inputAllReasoning: reasoning,
       inputAllAdditionalInfo: "Update web.xml elsewhere.",
@@ -105,15 +110,15 @@ export const cases: ParityCase[] = [
   {
     id: "agentic.analysis.summarize-history.system",
     name: "summarize-history.system",
-    context: { programmingLanguage: "Java", migrationHint: "JavaEE to Quarkus" },
-    expected: oracle.summarizeHistorySystem("Java", "JavaEE to Quarkus"),
+    context: { programmingLanguage: "Java", ...JAVAEE_TO_QUARKUS },
+    expected: oracle.summarizeHistorySystem("Java", JAVAEE_TO_QUARKUS),
   },
   {
     id: "agentic.analysis.summarize-history.human",
     name: "summarize-history.human",
-    context: { migrationHint: "JavaEE to Quarkus", inputAllReasoning: "We migrated annotations." },
+    context: { ...JAVAEE_TO_QUARKUS, inputAllReasoning: "We migrated annotations." },
     expected: oracle.summarizeHistoryHuman({
-      migrationHint: "JavaEE to Quarkus",
+      ...JAVAEE_TO_QUARKUS,
       inputAllReasoning: "We migrated annotations.",
     }),
   },
@@ -122,8 +127,8 @@ export const cases: ParityCase[] = [
   {
     id: "agentic.diagnostics.plan-fixes.system",
     name: "plan-fixes.system",
-    context: { programmingLanguage: "Java", migrationHint: "JavaEE to Quarkus" },
-    expected: oracle.planFixesSystem("Java", "JavaEE to Quarkus"),
+    context: { programmingLanguage: "Java", ...JAVAEE_TO_QUARKUS },
+    expected: oracle.planFixesSystem("Java", JAVAEE_TO_QUARKUS),
   },
   ...[
     { uri: "file:///Foo.java", tasks: ["Fix import", "Add dependency"], tag: "uri+Ntasks" },
@@ -151,8 +156,8 @@ export const cases: ParityCase[] = [
   {
     id: "agentic.diagnostics.fix-general.system",
     name: "fix-general.system",
-    context: { programmingLanguage: "Java", migrationHint: "JavaEE to Quarkus" },
-    expected: oracle.fixGeneralIssuesSystem("Java", "JavaEE to Quarkus"),
+    context: { programmingLanguage: "Java", ...JAVAEE_TO_QUARKUS },
+    expected: oracle.fixGeneralIssuesSystem("Java", JAVAEE_TO_QUARKUS),
   },
   ...[
     { uris: ["file:///A.java", "file:///B.java"], tag: "Nuris" },
@@ -175,8 +180,8 @@ export const cases: ParityCase[] = [
   {
     id: "agentic.diagnostics.fix-java-deps.system",
     name: "fix-java-deps.system",
-    context: { migrationHint: "JavaEE to Quarkus" },
-    expected: oracle.fixJavaDependencyIssuesSystem("JavaEE to Quarkus"),
+    context: { ...JAVAEE_TO_QUARKUS },
+    expected: oracle.fixJavaDependencyIssuesSystem(JAVAEE_TO_QUARKUS),
   },
   ...[
     { uris: ["file:///pom.xml"], tag: "uris" },

@@ -1,3 +1,5 @@
+// Only id/name/labelSelector are read here; the structural type accepts both
+// AnalysisProfile and its DeepImmutable form from the extension state.
 const KONVEYOR_IO = "konveyor.io";
 
 /**
@@ -133,4 +135,79 @@ export function buildLabelSelector(sources: string[], targets: string[]): string
 
   // If both are selected, AND sources with targets, then OR with discovery
   return `(${targetsPart}) && (${sourcesPart}) || (discovery)`;
+}
+
+/**
+ * The migration a profile asks for, as the source and target labels in its
+ * selector. Templates phrase the direction from these, so a profile with only
+ * targets reads "to quarkus" and never "from quarkus".
+ */
+export interface MigrationLabels {
+  sources: string[];
+  targets: string[];
+}
+
+/**
+ * Recovers the positive source and target labels from a profile's label
+ * selector, e.g. sources ["eap7"] and targets ["eap82", "openjdk21+"] for
+ * "(konveyor.io/target=eap82 || konveyor.io/target=openjdk21+) &&
+ *  (konveyor.io/source=eap7) || (discovery)".
+ */
+export function parseMigrationLabels(labelSelector: string | undefined): MigrationLabels {
+  const labels: MigrationLabels = { sources: [], targets: [] };
+  if (!labelSelector) {
+    return labels;
+  }
+
+  // Excluded labels must not leak into the prompt as a migration direction, so
+  // drop negated operands first. The selector dialect never nests parentheses
+  // (join() only wraps flat operands), so cutting at the first ")" is enough.
+  const positive = labelSelector.replace(/!\([^)]*\)/g, " ").replace(/![^\s)&|]+/g, " ");
+
+  const labelPattern = /konveyor\.io\/(source|target)=([^\s)&|]+)/g;
+  let match: RegExpExecArray | null;
+  while ((match = labelPattern.exec(positive)) !== null) {
+    const list = match[1] === "source" ? labels.sources : labels.targets;
+    if (!list.includes(match[2])) {
+      list.push(match[2]);
+    }
+  }
+  return labels;
+}
+
+/**
+ * The direction as prose, for the places that are not governed templates (the
+ * goose prompt, logs): "from eap7 to eap8", "to quarkus", "from java-ee", or ""
+ * when the profile carries no source or target labels.
+ */
+export function formatMigrationDirection({ sources, targets }: MigrationLabels): string {
+  const parts: string[] = [];
+  if (sources.length > 0) {
+    parts.push(`from ${sources.join(", ")}`);
+  }
+  if (targets.length > 0) {
+    parts.push(`to ${targets.join(", ")}`);
+  }
+  return parts.join(" ");
+}
+
+/**
+ * Resolves the migration for a Get Solution run.
+ *
+ * The incidents carry the name of the profile that produced them, so prefer
+ * that profile over the currently active one in case it changed since the
+ * analysis ran. The profile name itself never stands in for a direction: a
+ * profile without source or target labels gives an empty migration.
+ */
+export function resolveMigrationLabels(
+  profileName: string | undefined,
+  profiles:
+    | readonly { readonly id: string; readonly name: string; readonly labelSelector: string }[]
+    | undefined,
+  activeProfileId: string | null | undefined,
+): MigrationLabels {
+  const profile =
+    profiles?.find((p) => p.name === profileName) ??
+    profiles?.find((p) => p.id === activeProfileId);
+  return parseMigrationLabels(profile?.labelSelector);
 }

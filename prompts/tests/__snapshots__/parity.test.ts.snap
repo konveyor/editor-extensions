@@ -28,13 +28,13 @@ Here are the notes:Update the imports across the module.
 "
 `;
 
-exports[`prompt template byte-exact parity matches drift snapshot: fix-general.system 1`] = `"You are an experienced Java programmer, specializing in migrating source code from JavaEE to Quarkus.We updated a source code file to migrate the source code. There may be more changes needed elsewhere in the project.You are given notes detailing additional changes that need to happen.Carefully analyze the changes and understand what files in the project need to be changed.The notes may contain details about changes already made. Please do not act on any of the changes already made. Assume they are correct and only focus on any additional changes needed.You have access to a set of tools to search for files, read a file and write to a file.Work on one file at a time. **Completely address changes in one file before moving onto to next file.**Explain you rationale while you make changes to files.When you're done addressing all the changes or there are no additional changes, briefly summarize changes you made.**User may or may not accept the changes you make. If rejected, do not take any action.**"`;
+exports[`prompt template byte-exact parity matches drift snapshot: fix-general.system 1`] = `"You are an experienced Java programmer, specializing in migrating source code from java-ee to quarkus.We updated a source code file to migrate the source code. There may be more changes needed elsewhere in the project.You are given notes detailing additional changes that need to happen.Carefully analyze the changes and understand what files in the project need to be changed.The notes may contain details about changes already made. Please do not act on any of the changes already made. Assume they are correct and only focus on any additional changes needed.You have access to a set of tools to search for files, read a file and write to a file.Work on one file at a time. **Completely address changes in one file before moving onto to next file.**Explain you rationale while you make changes to files.When you're done addressing all the changes or there are no additional changes, briefly summarize changes you made.**User may or may not accept the changes you make. If rejected, do not take any action.**"`;
 
 exports[`prompt template byte-exact parity matches drift snapshot: fix-issue.human [Java] 0inc/0hint 1`] = `
-"I will give you a file for which I want to take one step towards migrating JavaEE to Quarkus.
+"I will give you a file for which I want to take one step towards migrating it from java-ee to quarkus.
 I will provide you with static source code analysis information highlighting an issue which needs to be addressed.
 Fix all the issues described. Other problems will be solved in subsequent steps so it is unnecessary to handle them now.
-Before attempting to migrate the code from JavaEE to Quarkus, reason through what changes are required and why.
+Before attempting to migrate the code from java-ee to quarkus, reason through what changes are required and why.
 
 Pay attention to changes you make and impacts to external dependencies in the pom.xml as well as changes to imports we need to consider.
 Remember when updating or adding annotations that the class must be imported.
@@ -73,10 +73,10 @@ If you have any additional details or steps that need to be performed, put it he
 `;
 
 exports[`prompt template byte-exact parity matches drift snapshot: fix-issue.human [Java] 1inc/0hint 1`] = `
-"I will give you a file for which I want to take one step towards migrating JavaEE to Quarkus.
+"I will give you a file for which I want to take one step towards migrating it from java-ee to quarkus.
 I will provide you with static source code analysis information highlighting an issue which needs to be addressed.
 Fix all the issues described. Other problems will be solved in subsequent steps so it is unnecessary to handle them now.
-Before attempting to migrate the code from JavaEE to Quarkus, reason through what changes are required and why.
+Before attempting to migrate the code from java-ee to quarkus, reason through what changes are required and why.
 
 Pay attention to changes you make and impacts to external dependencies in the pom.xml as well as changes to imports we need to consider.
 Remember when updating or adding annotations that the class must be imported.
@@ -115,10 +115,10 @@ If you have any additional details or steps that need to be performed, put it he
 `;
 
 exports[`prompt template byte-exact parity matches drift snapshot: fix-issue.human [Java] Ninc/Nhint 1`] = `
-"I will give you a file for which I want to take one step towards migrating JavaEE to Quarkus.
+"I will give you a file for which I want to take one step towards migrating it from java-ee to quarkus.
 I will provide you with static source code analysis information highlighting an issue which needs to be addressed.
 Fix all the issues described. Other problems will be solved in subsequent steps so it is unnecessary to handle them now.
-Before attempting to migrate the code from JavaEE to Quarkus, reason through what changes are required and why.
+Before attempting to migrate the code from java-ee to quarkus, reason through what changes are required and why.
 
 Pay attention to changes you make and impacts to external dependencies in the pom.xml as well as changes to imports we need to consider.
 Remember when updating or adding annotations that the class must be imported.
@@ -162,10 +162,10 @@ If you have any additional details or steps that need to be performed, put it he
 `;
 
 exports[`prompt template byte-exact parity matches drift snapshot: fix-issue.human [JavaScript] 0inc/0hint 1`] = `
-"I will give you a file for which I want to take one step towards migrating JavaEE to Quarkus.
+"I will give you a file for which I want to take one step towards migrating it from java-ee to quarkus.
 I will provide you with static source code analysis information highlighting an issue which needs to be addressed.
 Fix all the issues described. Other problems will be solved in subsequent steps so it is unnecessary to handle them now.
-Before attempting to migrate the code from JavaEE to Quarkus, reason through what changes are required and why.
+Before attempting to migrate the code from java-ee to quarkus, reason through what changes are required and why.
 
 Pay attention to changes you make and impacts to external dependencies in package.json as well as changes to imports we need to consider.
 As you make changes that impact package.json or imports, be sure you explain what needs to be updated.
@@ -203,10 +203,10 @@ If you have any additional details or steps that need to be performed, put it he
 `;
 
 exports[`prompt template byte-exact parity matches drift snapshot: fix-issue.human [JavaScript] 1inc/0hint 1`] = `
-"I will give you a file for which I want to take one step towards migrating JavaEE to Quarkus.
+"I will give you a file for which I want to take one step towards migrating it from java-ee to quarkus.
 I will provide you with static source code analysis information highlighting an issue which needs to be addressed.
 Fix all the issues described. Other problems will be solved in subsequent steps so it is unnecessary to handle them now.
-Before attempting to migrate the code from JavaEE to Quarkus, reason through what changes are required and why.
+Before attempting to migrate the code from java-ee to quarkus, reason through what changes are required and why.
 
 Pay attention to changes you make and impacts to external dependencies in package.json as well as changes to imports we need to consider.
 As you make changes that impact package.json or imports, be sure you explain what needs to be updated.
@@ -244,10 +244,10 @@ If you have any additional details or steps that need to be performed, put it he
 `;
 
 exports[`prompt template byte-exact parity matches drift snapshot: fix-issue.human [JavaScript] Ninc/Nhint 1`] = `
-"I will give you a file for which I want to take one step towards migrating JavaEE to Quarkus.
+"I will give you a file for which I want to take one step towards migrating it from java-ee to quarkus.
 I will provide you with static source code analysis information highlighting an issue which needs to be addressed.
 Fix all the issues described. Other problems will be solved in subsequent steps so it is unnecessary to handle them now.
-Before attempting to migrate the code from JavaEE to Quarkus, reason through what changes are required and why.
+Before attempting to migrate the code from java-ee to quarkus, reason through what changes are required and why.
 
 Pay attention to changes you make and impacts to external dependencies in package.json as well as changes to imports we need to consider.
 As you make changes that impact package.json or imports, be sure you explain what needs to be updated.
@@ -290,10 +290,10 @@ If you have any additional details or steps that need to be performed, put it he
 `;
 
 exports[`prompt template byte-exact parity matches drift snapshot: fix-issue.human [Python] 0inc/0hint 1`] = `
-"I will give you a file for which I want to take one step towards migrating JavaEE to Quarkus.
+"I will give you a file for which I want to take one step towards migrating it from java-ee to quarkus.
 I will provide you with static source code analysis information highlighting an issue which needs to be addressed.
 Fix all the issues described. Other problems will be solved in subsequent steps so it is unnecessary to handle them now.
-Before attempting to migrate the code from JavaEE to Quarkus, reason through what changes are required and why.
+Before attempting to migrate the code from java-ee to quarkus, reason through what changes are required and why.
 
 Pay attention to changes you make and impacts to external dependencies in requirements.txt or pyproject.toml as well as changes to imports we need to consider.
 As you make changes that impact dependencies or imports, be sure you explain what needs to be updated.
@@ -331,10 +331,10 @@ If you have any additional details or steps that need to be performed, put it he
 `;
 
 exports[`prompt template byte-exact parity matches drift snapshot: fix-issue.human [Python] 1inc/0hint 1`] = `
-"I will give you a file for which I want to take one step towards migrating JavaEE to Quarkus.
+"I will give you a file for which I want to take one step towards migrating it from java-ee to quarkus.
 I will provide you with static source code analysis information highlighting an issue which needs to be addressed.
 Fix all the issues described. Other problems will be solved in subsequent steps so it is unnecessary to handle them now.
-Before attempting to migrate the code from JavaEE to Quarkus, reason through what changes are required and why.
+Before attempting to migrate the code from java-ee to quarkus, reason through what changes are required and why.
 
 Pay attention to changes you make and impacts to external dependencies in requirements.txt or pyproject.toml as well as changes to imports we need to consider.
 As you make changes that impact dependencies or imports, be sure you explain what needs to be updated.
@@ -372,10 +372,10 @@ If you have any additional details or steps that need to be performed, put it he
 `;
 
 exports[`prompt template byte-exact parity matches drift snapshot: fix-issue.human [Python] Ninc/Nhint 1`] = `
-"I will give you a file for which I want to take one step towards migrating JavaEE to Quarkus.
+"I will give you a file for which I want to take one step towards migrating it from java-ee to quarkus.
 I will provide you with static source code analysis information highlighting an issue which needs to be addressed.
 Fix all the issues described. Other problems will be solved in subsequent steps so it is unnecessary to handle them now.
-Before attempting to migrate the code from JavaEE to Quarkus, reason through what changes are required and why.
+Before attempting to migrate the code from java-ee to quarkus, reason through what changes are required and why.
 
 Pay attention to changes you make and impacts to external dependencies in requirements.txt or pyproject.toml as well as changes to imports we need to consider.
 As you make changes that impact dependencies or imports, be sure you explain what needs to be updated.
@@ -418,10 +418,10 @@ If you have any additional details or steps that need to be performed, put it he
 `;
 
 exports[`prompt template byte-exact parity matches drift snapshot: fix-issue.human [Ruby] 0inc/0hint 1`] = `
-"I will give you a file for which I want to take one step towards migrating JavaEE to Quarkus.
+"I will give you a file for which I want to take one step towards migrating it from java-ee to quarkus.
 I will provide you with static source code analysis information highlighting an issue which needs to be addressed.
 Fix all the issues described. Other problems will be solved in subsequent steps so it is unnecessary to handle them now.
-Before attempting to migrate the code from JavaEE to Quarkus, reason through what changes are required and why.
+Before attempting to migrate the code from java-ee to quarkus, reason through what changes are required and why.
 
 Pay attention to changes you make and impacts to external dependencies as well as changes to imports we need to consider.
 As you make changes that impact dependencies or imports, be sure you explain what needs to be updated.
@@ -459,10 +459,10 @@ If you have any additional details or steps that need to be performed, put it he
 `;
 
 exports[`prompt template byte-exact parity matches drift snapshot: fix-issue.human [Ruby] 1inc/0hint 1`] = `
-"I will give you a file for which I want to take one step towards migrating JavaEE to Quarkus.
+"I will give you a file for which I want to take one step towards migrating it from java-ee to quarkus.
 I will provide you with static source code analysis information highlighting an issue which needs to be addressed.
 Fix all the issues described. Other problems will be solved in subsequent steps so it is unnecessary to handle them now.
-Before attempting to migrate the code from JavaEE to Quarkus, reason through what changes are required and why.
+Before attempting to migrate the code from java-ee to quarkus, reason through what changes are required and why.
 
 Pay attention to changes you make and impacts to external dependencies as well as changes to imports we need to consider.
 As you make changes that impact dependencies or imports, be sure you explain what needs to be updated.
@@ -500,10 +500,10 @@ If you have any additional details or steps that need to be performed, put it he
 `;
 
 exports[`prompt template byte-exact parity matches drift snapshot: fix-issue.human [Ruby] Ninc/Nhint 1`] = `
-"I will give you a file for which I want to take one step towards migrating JavaEE to Quarkus.
+"I will give you a file for which I want to take one step towards migrating it from java-ee to quarkus.
 I will provide you with static source code analysis information highlighting an issue which needs to be addressed.
 Fix all the issues described. Other problems will be solved in subsequent steps so it is unnecessary to handle them now.
-Before attempting to migrate the code from JavaEE to Quarkus, reason through what changes are required and why.
+Before attempting to migrate the code from java-ee to quarkus, reason through what changes are required and why.
 
 Pay attention to changes you make and impacts to external dependencies as well as changes to imports we need to consider.
 As you make changes that impact dependencies or imports, be sure you explain what needs to be updated.
@@ -546,10 +546,10 @@ If you have any additional details or steps that need to be performed, put it he
 `;
 
 exports[`prompt template byte-exact parity matches drift snapshot: fix-issue.human [Scala] 0inc/0hint 1`] = `
-"I will give you a file for which I want to take one step towards migrating JavaEE to Quarkus.
+"I will give you a file for which I want to take one step towards migrating it from java-ee to quarkus.
 I will provide you with static source code analysis information highlighting an issue which needs to be addressed.
 Fix all the issues described. Other problems will be solved in subsequent steps so it is unnecessary to handle them now.
-Before attempting to migrate the code from JavaEE to Quarkus, reason through what changes are required and why.
+Before attempting to migrate the code from java-ee to quarkus, reason through what changes are required and why.
 
 Pay attention to changes you make and impacts to external dependencies in the pom.xml as well as changes to imports we need to consider.
 Remember when updating or adding annotations that the class must be imported.
@@ -588,10 +588,10 @@ If you have any additional details or steps that need to be performed, put it he
 `;
 
 exports[`prompt template byte-exact parity matches drift snapshot: fix-issue.human [Scala] 1inc/0hint 1`] = `
-"I will give you a file for which I want to take one step towards migrating JavaEE to Quarkus.
+"I will give you a file for which I want to take one step towards migrating it from java-ee to quarkus.
 I will provide you with static source code analysis information highlighting an issue which needs to be addressed.
 Fix all the issues described. Other problems will be solved in subsequent steps so it is unnecessary to handle them now.
-Before attempting to migrate the code from JavaEE to Quarkus, reason through what changes are required and why.
+Before attempting to migrate the code from java-ee to quarkus, reason through what changes are required and why.
 
 Pay attention to changes you make and impacts to external dependencies in the pom.xml as well as changes to imports we need to consider.
 Remember when updating or adding annotations that the class must be imported.
@@ -630,10 +630,10 @@ If you have any additional details or steps that need to be performed, put it he
 `;
 
 exports[`prompt template byte-exact parity matches drift snapshot: fix-issue.human [Scala] Ninc/Nhint 1`] = `
-"I will give you a file for which I want to take one step towards migrating JavaEE to Quarkus.
+"I will give you a file for which I want to take one step towards migrating it from java-ee to quarkus.
 I will provide you with static source code analysis information highlighting an issue which needs to be addressed.
 Fix all the issues described. Other problems will be solved in subsequent steps so it is unnecessary to handle them now.
-Before attempting to migrate the code from JavaEE to Quarkus, reason through what changes are required and why.
+Before attempting to migrate the code from java-ee to quarkus, reason through what changes are required and why.
 
 Pay attention to changes you make and impacts to external dependencies in the pom.xml as well as changes to imports we need to consider.
 Remember when updating or adding annotations that the class must be imported.
@@ -677,10 +677,10 @@ If you have any additional details or steps that need to be performed, put it he
 `;
 
 exports[`prompt template byte-exact parity matches drift snapshot: fix-issue.human [go] 0inc/0hint 1`] = `
-"I will give you a file for which I want to take one step towards migrating JavaEE to Quarkus.
+"I will give you a file for which I want to take one step towards migrating it from java-ee to quarkus.
 I will provide you with static source code analysis information highlighting an issue which needs to be addressed.
 Fix all the issues described. Other problems will be solved in subsequent steps so it is unnecessary to handle them now.
-Before attempting to migrate the code from JavaEE to Quarkus, reason through what changes are required and why.
+Before attempting to migrate the code from java-ee to quarkus, reason through what changes are required and why.
 
 Pay attention to changes you make and impacts to external dependencies in go.mod as well as changes to imports we need to consider.
 As you make changes that impact go.mod or imports, be sure you explain what needs to be updated.
@@ -718,10 +718,10 @@ If you have any additional details or steps that need to be performed, put it he
 `;
 
 exports[`prompt template byte-exact parity matches drift snapshot: fix-issue.human [go] 1inc/0hint 1`] = `
-"I will give you a file for which I want to take one step towards migrating JavaEE to Quarkus.
+"I will give you a file for which I want to take one step towards migrating it from java-ee to quarkus.
 I will provide you with static source code analysis information highlighting an issue which needs to be addressed.
 Fix all the issues described. Other problems will be solved in subsequent steps so it is unnecessary to handle them now.
-Before attempting to migrate the code from JavaEE to Quarkus, reason through what changes are required and why.
+Before attempting to migrate the code from java-ee to quarkus, reason through what changes are required and why.
 
 Pay attention to changes you make and impacts to external dependencies in go.mod as well as changes to imports we need to consider.
 As you make changes that impact go.mod or imports, be sure you explain what needs to be updated.
@@ -759,10 +759,10 @@ If you have any additional details or steps that need to be performed, put it he
 `;
 
 exports[`prompt template byte-exact parity matches drift snapshot: fix-issue.human [go] Ninc/Nhint 1`] = `
-"I will give you a file for which I want to take one step towards migrating JavaEE to Quarkus.
+"I will give you a file for which I want to take one step towards migrating it from java-ee to quarkus.
 I will provide you with static source code analysis information highlighting an issue which needs to be addressed.
 Fix all the issues described. Other problems will be solved in subsequent steps so it is unnecessary to handle them now.
-Before attempting to migrate the code from JavaEE to Quarkus, reason through what changes are required and why.
+Before attempting to migrate the code from java-ee to quarkus, reason through what changes are required and why.
 
 Pay attention to changes you make and impacts to external dependencies in go.mod as well as changes to imports we need to consider.
 As you make changes that impact go.mod or imports, be sure you explain what needs to be updated.
@@ -805,10 +805,10 @@ If you have any additional details or steps that need to be performed, put it he
 `;
 
 exports[`prompt template byte-exact parity matches drift snapshot: fix-issue.human [groovy] 0inc/0hint 1`] = `
-"I will give you a file for which I want to take one step towards migrating JavaEE to Quarkus.
+"I will give you a file for which I want to take one step towards migrating it from java-ee to quarkus.
 I will provide you with static source code analysis information highlighting an issue which needs to be addressed.
 Fix all the issues described. Other problems will be solved in subsequent steps so it is unnecessary to handle them now.
-Before attempting to migrate the code from JavaEE to Quarkus, reason through what changes are required and why.
+Before attempting to migrate the code from java-ee to quarkus, reason through what changes are required and why.
 
 Pay attention to changes you make and impacts to external dependencies in the pom.xml as well as changes to imports we need to consider.
 Remember when updating or adding annotations that the class must be imported.
@@ -847,10 +847,10 @@ If you have any additional details or steps that need to be performed, put it he
 `;
 
 exports[`prompt template byte-exact parity matches drift snapshot: fix-issue.human [groovy] 1inc/0hint 1`] = `
-"I will give you a file for which I want to take one step towards migrating JavaEE to Quarkus.
+"I will give you a file for which I want to take one step towards migrating it from java-ee to quarkus.
 I will provide you with static source code analysis information highlighting an issue which needs to be addressed.
 Fix all the issues described. Other problems will be solved in subsequent steps so it is unnecessary to handle them now.
-Before attempting to migrate the code from JavaEE to Quarkus, reason through what changes are required and why.
+Before attempting to migrate the code from java-ee to quarkus, reason through what changes are required and why.
 
 Pay attention to changes you make and impacts to external dependencies in the pom.xml as well as changes to imports we need to consider.
 Remember when updating or adding annotations that the class must be imported.
@@ -889,10 +889,10 @@ If you have any additional details or steps that need to be performed, put it he
 `;
 
 exports[`prompt template byte-exact parity matches drift snapshot: fix-issue.human [groovy] Ninc/Nhint 1`] = `
-"I will give you a file for which I want to take one step towards migrating JavaEE to Quarkus.
+"I will give you a file for which I want to take one step towards migrating it from java-ee to quarkus.
 I will provide you with static source code analysis information highlighting an issue which needs to be addressed.
 Fix all the issues described. Other problems will be solved in subsequent steps so it is unnecessary to handle them now.
-Before attempting to migrate the code from JavaEE to Quarkus, reason through what changes are required and why.
+Before attempting to migrate the code from java-ee to quarkus, reason through what changes are required and why.
 
 Pay attention to changes you make and impacts to external dependencies in the pom.xml as well as changes to imports we need to consider.
 Remember when updating or adding annotations that the class must be imported.
@@ -936,10 +936,10 @@ If you have any additional details or steps that need to be performed, put it he
 `;
 
 exports[`prompt template byte-exact parity matches drift snapshot: fix-issue.human [kotlin] 0inc/0hint 1`] = `
-"I will give you a file for which I want to take one step towards migrating JavaEE to Quarkus.
+"I will give you a file for which I want to take one step towards migrating it from java-ee to quarkus.
 I will provide you with static source code analysis information highlighting an issue which needs to be addressed.
 Fix all the issues described. Other problems will be solved in subsequent steps so it is unnecessary to handle them now.
-Before attempting to migrate the code from JavaEE to Quarkus, reason through what changes are required and why.
+Before attempting to migrate the code from java-ee to quarkus, reason through what changes are required and why.
 
 Pay attention to changes you make and impacts to external dependencies in the pom.xml as well as changes to imports we need to consider.
 Remember when updating or adding annotations that the class must be imported.
@@ -978,10 +978,10 @@ If you have any additional details or steps that need to be performed, put it he
 `;
 
 exports[`prompt template byte-exact parity matches drift snapshot: fix-issue.human [kotlin] 1inc/0hint 1`] = `
-"I will give you a file for which I want to take one step towards migrating JavaEE to Quarkus.
+"I will give you a file for which I want to take one step towards migrating it from java-ee to quarkus.
 I will provide you with static source code analysis information highlighting an issue which needs to be addressed.
 Fix all the issues described. Other problems will be solved in subsequent steps so it is unnecessary to handle them now.
-Before attempting to migrate the code from JavaEE to Quarkus, reason through what changes are required and why.
+Before attempting to migrate the code from java-ee to quarkus, reason through what changes are required and why.
 
 Pay attention to changes you make and impacts to external dependencies in the pom.xml as well as changes to imports we need to consider.
 Remember when updating or adding annotations that the class must be imported.
@@ -1020,10 +1020,10 @@ If you have any additional details or steps that need to be performed, put it he
 `;
 
 exports[`prompt template byte-exact parity matches drift snapshot: fix-issue.human [kotlin] Ninc/Nhint 1`] = `
-"I will give you a file for which I want to take one step towards migrating JavaEE to Quarkus.
+"I will give you a file for which I want to take one step towards migrating it from java-ee to quarkus.
 I will provide you with static source code analysis information highlighting an issue which needs to be addressed.
 Fix all the issues described. Other problems will be solved in subsequent steps so it is unnecessary to handle them now.
-Before attempting to migrate the code from JavaEE to Quarkus, reason through what changes are required and why.
+Before attempting to migrate the code from java-ee to quarkus, reason through what changes are required and why.
 
 Pay attention to changes you make and impacts to external dependencies in the pom.xml as well as changes to imports we need to consider.
 Remember when updating or adding annotations that the class must be imported.
@@ -1067,10 +1067,10 @@ If you have any additional details or steps that need to be performed, put it he
 `;
 
 exports[`prompt template byte-exact parity matches drift snapshot: fix-issue.human [typescript] 0inc/0hint 1`] = `
-"I will give you a file for which I want to take one step towards migrating JavaEE to Quarkus.
+"I will give you a file for which I want to take one step towards migrating it from java-ee to quarkus.
 I will provide you with static source code analysis information highlighting an issue which needs to be addressed.
 Fix all the issues described. Other problems will be solved in subsequent steps so it is unnecessary to handle them now.
-Before attempting to migrate the code from JavaEE to Quarkus, reason through what changes are required and why.
+Before attempting to migrate the code from java-ee to quarkus, reason through what changes are required and why.
 
 Pay attention to changes you make and impacts to external dependencies in package.json as well as changes to imports we need to consider.
 As you make changes that impact package.json or imports, be sure you explain what needs to be updated.
@@ -1108,10 +1108,10 @@ If you have any additional details or steps that need to be performed, put it he
 `;
 
 exports[`prompt template byte-exact parity matches drift snapshot: fix-issue.human [typescript] 1inc/0hint 1`] = `
-"I will give you a file for which I want to take one step towards migrating JavaEE to Quarkus.
+"I will give you a file for which I want to take one step towards migrating it from java-ee to quarkus.
 I will provide you with static source code analysis information highlighting an issue which needs to be addressed.
 Fix all the issues described. Other problems will be solved in subsequent steps so it is unnecessary to handle them now.
-Before attempting to migrate the code from JavaEE to Quarkus, reason through what changes are required and why.
+Before attempting to migrate the code from java-ee to quarkus, reason through what changes are required and why.
 
 Pay attention to changes you make and impacts to external dependencies in package.json as well as changes to imports we need to consider.
 As you make changes that impact package.json or imports, be sure you explain what needs to be updated.
@@ -1149,10 +1149,10 @@ If you have any additional details or steps that need to be performed, put it he
 `;
 
 exports[`prompt template byte-exact parity matches drift snapshot: fix-issue.human [typescript] Ninc/Nhint 1`] = `
-"I will give you a file for which I want to take one step towards migrating JavaEE to Quarkus.
+"I will give you a file for which I want to take one step towards migrating it from java-ee to quarkus.
 I will provide you with static source code analysis information highlighting an issue which needs to be addressed.
 Fix all the issues described. Other problems will be solved in subsequent steps so it is unnecessary to handle them now.
-Before attempting to migrate the code from JavaEE to Quarkus, reason through what changes are required and why.
+Before attempting to migrate the code from java-ee to quarkus, reason through what changes are required and why.
 
 Pay attention to changes you make and impacts to external dependencies in package.json as well as changes to imports we need to consider.
 As you make changes that impact package.json or imports, be sure you explain what needs to be updated.
@@ -1194,23 +1194,23 @@ Write the step by step reasoning in this markdown section. If you are unsure of 
 If you have any additional details or steps that need to be performed, put it here. Do not summarize any of the changes you already made in this section. Only mention any additional changes needed."
 `;
 
-exports[`prompt template byte-exact parity matches drift snapshot: fix-issue.system [Java] 1`] = `"You are an experienced java developer, who specializes in migrating code from JavaEE to Quarkus"`;
+exports[`prompt template byte-exact parity matches drift snapshot: fix-issue.system [Java] 1`] = `"You are an experienced java developer, who specializes in migrating code from java-ee to quarkus"`;
 
-exports[`prompt template byte-exact parity matches drift snapshot: fix-issue.system [JavaScript] 1`] = `"You are an experienced javascript developer, who specializes in migrating code from JavaEE to Quarkus"`;
+exports[`prompt template byte-exact parity matches drift snapshot: fix-issue.system [JavaScript] 1`] = `"You are an experienced javascript developer, who specializes in migrating code from java-ee to quarkus"`;
 
-exports[`prompt template byte-exact parity matches drift snapshot: fix-issue.system [Python] 1`] = `"You are an experienced python developer, who specializes in migrating code from JavaEE to Quarkus"`;
+exports[`prompt template byte-exact parity matches drift snapshot: fix-issue.system [Python] 1`] = `"You are an experienced python developer, who specializes in migrating code from java-ee to quarkus"`;
 
-exports[`prompt template byte-exact parity matches drift snapshot: fix-issue.system [Ruby] 1`] = `"You are an experienced ruby developer, who specializes in migrating code from JavaEE to Quarkus"`;
+exports[`prompt template byte-exact parity matches drift snapshot: fix-issue.system [Ruby] 1`] = `"You are an experienced ruby developer, who specializes in migrating code from java-ee to quarkus"`;
 
-exports[`prompt template byte-exact parity matches drift snapshot: fix-issue.system [Scala] 1`] = `"You are an experienced scala developer, who specializes in migrating code from JavaEE to Quarkus"`;
+exports[`prompt template byte-exact parity matches drift snapshot: fix-issue.system [Scala] 1`] = `"You are an experienced scala developer, who specializes in migrating code from java-ee to quarkus"`;
 
-exports[`prompt template byte-exact parity matches drift snapshot: fix-issue.system [go] 1`] = `"You are an experienced go developer, who specializes in migrating code from JavaEE to Quarkus"`;
+exports[`prompt template byte-exact parity matches drift snapshot: fix-issue.system [go] 1`] = `"You are an experienced go developer, who specializes in migrating code from java-ee to quarkus"`;
 
-exports[`prompt template byte-exact parity matches drift snapshot: fix-issue.system [groovy] 1`] = `"You are an experienced groovy developer, who specializes in migrating code from JavaEE to Quarkus"`;
+exports[`prompt template byte-exact parity matches drift snapshot: fix-issue.system [groovy] 1`] = `"You are an experienced groovy developer, who specializes in migrating code from java-ee to quarkus"`;
 
-exports[`prompt template byte-exact parity matches drift snapshot: fix-issue.system [kotlin] 1`] = `"You are an experienced kotlin developer, who specializes in migrating code from JavaEE to Quarkus"`;
+exports[`prompt template byte-exact parity matches drift snapshot: fix-issue.system [kotlin] 1`] = `"You are an experienced kotlin developer, who specializes in migrating code from java-ee to quarkus"`;
 
-exports[`prompt template byte-exact parity matches drift snapshot: fix-issue.system [typescript] 1`] = `"You are an experienced typescript developer, who specializes in migrating code from JavaEE to Quarkus"`;
+exports[`prompt template byte-exact parity matches drift snapshot: fix-issue.system [typescript] 1`] = `"You are an experienced typescript developer, who specializes in migrating code from java-ee to quarkus"`;
 
 exports[`prompt template byte-exact parity matches drift snapshot: fix-java-deps.human [empty-uris] 1`] = `
 "
@@ -1270,7 +1270,7 @@ Here are the issues:Add jakarta.persistence-api.
 "
 `;
 
-exports[`prompt template byte-exact parity matches drift snapshot: fix-java-deps.system 1`] = `"You are an expert Java developer specializing in dependency management and migrating source code from / to JavaEE to Quarkus."`;
+exports[`prompt template byte-exact parity matches drift snapshot: fix-java-deps.system 1`] = `"You are an expert Java developer specializing in dependency management and migrating source code from java-ee to quarkus."`;
 
 exports[`prompt template byte-exact parity matches drift snapshot: model-health-check.human 1`] = `"What is 2 gamma 2?"`;
 
@@ -1356,10 +1356,10 @@ Instructions for Agent B to solve Issue 3, Issue 4, etc. (mention specific issue
 "
 `;
 
-exports[`prompt template byte-exact parity matches drift snapshot: plan-fixes.system 1`] = `"You are an experienced architect overlooking migration of a Java application from JavaEE to Quarkus. Your expertise lies in efficiently delegating tasks to the most appropriate specialist to ensure optimal problem resolution."`;
+exports[`prompt template byte-exact parity matches drift snapshot: plan-fixes.system 1`] = `"You are an experienced architect overlooking migration of a Java application from java-ee to quarkus. Your expertise lies in efficiently delegating tasks to the most appropriate specialist to ensure optimal problem resolution."`;
 
 exports[`prompt template byte-exact parity matches drift snapshot: summarize-additional-info.human [empty-array+empty-string] 1`] = `
-"During the migration to JavaEE to Quarkus, we captured notes that include:
+"During the migration from java-ee to quarkus, we captured notes that include:
 - A list of files we modified
 - Reasoning behind changes made to existing files
 - Additional information that may contain even more changes needed
@@ -1390,7 +1390,7 @@ Update web.xml elsewhere.
 `;
 
 exports[`prompt template byte-exact parity matches drift snapshot: summarize-additional-info.human [mods+reasoning] 1`] = `
-"During the migration to JavaEE to Quarkus, we captured notes that include:
+"During the migration from java-ee to quarkus, we captured notes that include:
 - A list of files we modified
 - Reasoning behind changes made to existing files
 - Additional information that may contain even more changes needed
@@ -1424,7 +1424,7 @@ Update web.xml elsewhere.
 `;
 
 exports[`prompt template byte-exact parity matches drift snapshot: summarize-additional-info.human [mods-only] 1`] = `
-"During the migration to JavaEE to Quarkus, we captured notes that include:
+"During the migration from java-ee to quarkus, we captured notes that include:
 - A list of files we modified
 - Reasoning behind changes made to existing files
 - Additional information that may contain even more changes needed
@@ -1455,7 +1455,7 @@ Update web.xml elsewhere.
 `;
 
 exports[`prompt template byte-exact parity matches drift snapshot: summarize-additional-info.human [neither] 1`] = `
-"During the migration to JavaEE to Quarkus, we captured notes that include:
+"During the migration from java-ee to quarkus, we captured notes that include:
 - A list of files we modified
 - Reasoning behind changes made to existing files
 - Additional information that may contain even more changes needed
@@ -1483,15 +1483,15 @@ Update web.xml elsewhere.
 "
 `;
 
-exports[`prompt template byte-exact parity matches drift snapshot: summarize-additional-info.system 1`] = `"You are an experienced Java programmer, specializing in migrating source code to JavaEE to Quarkus. Your job is to read migration notes and output only the additional changes that are still needed elsewhere in the project."`;
+exports[`prompt template byte-exact parity matches drift snapshot: summarize-additional-info.system 1`] = `"You are an experienced Java programmer, specializing in migrating source code from java-ee to quarkus. Your job is to read migration notes and output only the additional changes that are still needed elsewhere in the project."`;
 
 exports[`prompt template byte-exact parity matches drift snapshot: summarize-history.human 1`] = `
-"During the migration to JavaEE to Quarkus, we captured the following notes detailing changes we made to the source code.These notes may also mention potential future changes.Your task is to carefully analyze these notes and provide a concise summary *solely* of the changes that have already been implemented.**It is essential that your summary includes only the modifications explicitly described as completed and accurately reflects the list of files already changed.Do not include any information about potential future changes.**This summary will serve as a record of completed modifications for other team members.Here are the notes:
+"During the migration from java-ee to quarkus, we captured the following notes detailing changes we made to the source code.These notes may also mention potential future changes.Your task is to carefully analyze these notes and provide a concise summary *solely* of the changes that have already been implemented.**It is essential that your summary includes only the modifications explicitly described as completed and accurately reflects the list of files already changed.Do not include any information about potential future changes.**This summary will serve as a record of completed modifications for other team members.Here are the notes:
 ### Reasoning for fixes made
 We migrated annotations."
 `;
 
-exports[`prompt template byte-exact parity matches drift snapshot: summarize-history.system 1`] = `"You are an experienced Java programmer, specializing in migrating source code to JavaEE to Quarkus."`;
+exports[`prompt template byte-exact parity matches drift snapshot: summarize-history.system 1`] = `"You are an experienced Java programmer, specializing in migrating source code from java-ee to quarkus."`;
 
 exports[`prompt template byte-exact parity matches drift snapshot: tools.instructions [1tool] 1`] = `
 "You are an intelligent developer. You are designed to use tools to answer user questions.You may not know all of the information to address user's needs. You will use relevant tools to get that information.Here is the schema of tools you are given:

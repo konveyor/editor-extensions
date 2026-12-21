@@ -232,14 +232,16 @@ export class AnalysisIssueFix extends BaseNode {
     const sysMessage = new SystemMessage(
       renderPrompt("agentic.analysis.fix-issue.system", {
         programmingLanguage: state.programmingLanguage,
-        migrationHint: state.migrationHint,
+        migrationSources: state.migrationSources,
+        migrationTargets: state.migrationTargets,
       }),
     );
 
     const humanMessage = new HumanMessage(
       renderPrompt("agentic.analysis.fix-issue.human", {
         programmingLanguage: state.programmingLanguage,
-        migrationHint: state.migrationHint,
+        migrationSources: state.migrationSources,
+        migrationTargets: state.migrationTargets,
         fileName,
         inputFileContent: state.inputFileContent,
         inputIncidents: state.inputIncidents,
@@ -301,12 +303,14 @@ export class AnalysisIssueFix extends BaseNode {
     const sys_message = new SystemMessage(
       renderPrompt("agentic.analysis.summarize-additional-info.system", {
         programmingLanguage: state.programmingLanguage,
-        migrationHint: state.migrationHint,
+        migrationSources: state.migrationSources,
+        migrationTargets: state.migrationTargets,
       }),
     );
     const human_message = new HumanMessage(
       renderPrompt("agentic.analysis.summarize-additional-info.human", {
-        migrationHint: state.migrationHint,
+        migrationSources: state.migrationSources,
+        migrationTargets: state.migrationTargets,
         inputAllModifiedFiles: state.inputAllModifiedFiles,
         inputAllReasoning: state.inputAllReasoning,
         inputAllAdditionalInfo: state.inputAllAdditionalInfo,
@@ -346,12 +350,14 @@ export class AnalysisIssueFix extends BaseNode {
     const sys_message = new SystemMessage(
       renderPrompt("agentic.analysis.summarize-history.system", {
         programmingLanguage: state.programmingLanguage,
-        migrationHint: state.migrationHint,
+        migrationSources: state.migrationSources,
+        migrationTargets: state.migrationTargets,
       }),
     );
     const human_message = new HumanMessage(
       renderPrompt("agentic.analysis.summarize-history.human", {
-        migrationHint: state.migrationHint,
+        migrationSources: state.migrationSources,
+        migrationTargets: state.migrationTargets,
         inputAllReasoning: state.inputAllReasoning,
       }),
     );

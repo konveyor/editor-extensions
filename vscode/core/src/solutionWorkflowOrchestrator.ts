@@ -5,6 +5,7 @@ import {
   Scope,
   ChatMessageType,
   getProgrammingLanguageFromUri,
+  resolveMigrationLabels,
 } from "@editor-extensions/shared";
 import {
   type KaiWorkflowMessage,
@@ -254,14 +255,22 @@ export class SolutionWorkflowOrchestrator {
    * Execute the workflow
    */
   private async executeWorkflow(): Promise<void> {
-    const profileName = this.incidents[0]!.activeProfileName!;
+    // The profile's migration labels, not its display name: templates phrase
+    // the direction from these, so a profile without labels gets no
+    // direction rather than "from New Profile".
+    const migration = resolveMigrationLabels(
+      this.incidents[0]?.activeProfileName,
+      this.state.data.profiles,
+      this.state.data.activeProfileId,
+    );
 
     const programmingLanguage =
       this.incidents.length > 0 ? getProgrammingLanguageFromUri(this.incidents[0].uri) : "Java";
 
     const input: KaiInteractiveWorkflowInput = {
       incidents: this.incidents,
-      migrationHint: profileName,
+      migrationSources: migration.sources,
+      migrationTargets: migration.targets,
       programmingLanguage,
       enableAgentMode: this.agentMode,
     };
